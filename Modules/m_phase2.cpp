@@ -1004,6 +1004,10 @@ void TPhase::CalcPhaseRecord(/*bool getDCC*/) {
             for (int c = 0; c < NCAZP; ++c)
               php->CapT[sut][c] = FLOAT_EMPTY;
           }
+          if (php->XfIEC && sut < static_cast<int>(aObj[o_phxfiec]->GetNS())) {
+            for (int c = 0; c < NCIEC; ++c)
+              php->XfIEC[sut][c] = FLOAT_EMPTY;
+          }
           if (php->eimLl && sut < static_cast<int>(aObj[o_pheimll]->GetNS())) {
             setCommentText(php->eimLl[sut], "none");
           }
