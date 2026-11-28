@@ -1491,9 +1491,9 @@ void TPhase::AssemblePhase(const std::string &key, const char *part,
         php->MASDT[i][MSDT_FSUTSA] = 1.0f; // / php->NsuT;
 
       if (php->SCMC[i][SCMC_EILM_CODE] == SC_TCE) {
-        // SC_TCE = 'E', Tournassat 2013, 2016 param defaults
+        // SC_TCE = 'E', Tournassat 2016, 2018 spillover param defaults
         if (approximatelyZero(php->MASDT[i][MSDT_TCE_PA1]))
-          php->MASDT[i][MSDT_TCE_PA1] = 1.1f;
+          php->MASDT[i][MSDT_TCE_PA1] = 1.4f;
         if (approximatelyZero(php->MASDT[i][MSDT_TCE_PA2]))
           php->MASDT[i][MSDT_TCE_PA2] = 11.0f;
         if (approximatelyZero(php->MASDT[i][MSDT_TCE_PA3]))
