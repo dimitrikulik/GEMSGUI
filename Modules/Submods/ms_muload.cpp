@@ -1211,6 +1211,59 @@ int TMulti::find_flnum(const char *name1) {
 }
 
 //-----------------------------------------------------------------------
+// Return true if MULTI DOD object nO is dimensioned by pm.FIa (sorption phases
+// indexed by ka = k - (FIs - FIa) rather than full phase index k).
+static bool isSorptionPhaseMultiObj(int nO) {
+  switch (nO) {
+  case o_wi_nfsp:
+  case o_wi_masdt:
+  case o_w_xcapa:
+  case o_w_xcapb:
+  case o_w_xcapc:
+  case o_w_xcapf:
+  case o_w_xcapd:
+  case o_wo_xdla:
+  case o_wo_xdlb:
+  case o_wo_xdlc:
+  case o_wo_xdld:
+  case o_wo_xdlz:
+  case o_wo_psia:
+  case o_wo_psib:
+  case o_wo_psic:
+  case o_wo_psid:
+  case o_wo_psiz:
+  case o_wi_xlama:
+  case o_wi_xetaf:
+  case o_w_xetaa:
+  case o_w_xetab:
+  case o_w_xetac:
+  case o_w_xetad:
+  case o_wi_scm:
+    return true;
+  default:
+    return false;
+  }
+}
+
+// Return true if SYSTEM DOD object nO is dimensioned by mup->Fia (sorption
+// phases indexed by kka = kk - (Fis - Fia) rather than full phase index kk).
+static bool isSorptionPhaseSysObj(int nO) {
+  switch (nO) {
+  case o_synfsp:
+  case o_symasdt:
+  case o_syxcapa:
+  case o_syxcapb:
+  case o_syxcapc:
+  case o_syxcapf:
+  case o_syxfiec:
+  case o_syscmt:
+  case o_syxlam:
+    return true;
+  default:
+    return false;
+  }
+}
+
 // Preprocessor of species, phases and component names in math scripts.
 // Changes fragments like \J ... <objName>{CaSO4@} to <objName>[45]
 // or equivalent: <objName>[{CaSO4@}+5] to <objName>[45+5]
@@ -1410,8 +1463,21 @@ void TMulti::ET_translate(int nOet, int nOpex, int JB, int JE, int jb, int je,
         i -= pmp->Ls - pmp->Lads;
         break;
       case A_phx:
+        i = find_phnum(name, LNplace);
+        if (isSorptionPhaseMultiObj(nO)) {
+          i -= (pmp->FIs - pmp->FIa);
+          if (i < 0 || i >= pmp->FIa)
+            Error(name, "E06MSPrep: Phase is not an active sorption phase in GEM IPM work data lists...");
+        }
+        break;
       case A_PHx:
         i = find_phnum(name, LNplace);
+        if (isSorptionPhaseSysObj(nO)) {
+          RMULTS *mup = TRMults::sm->GetMU();
+          i -= (mup->Fis - mup->Fia);
+          if (i < 0 || i >= mup->Fia)
+            Error(name, "E16MSPrep: Phase is not a sorption phase in Project system definition lists...");
+        }
         break;
       case A_ACx:
         i = find_acnum(name, LNplace);
@@ -1549,8 +1615,14 @@ void TMulti::getNamesList(int nO, TCStringArray &lst) {
       lst.push_back(char_array_to_string(pmp->SM[i], MAXDCNAME));
     break;
   case A_phx:
-    for (i = 0; i < std::min(pmp->FI, nOsz); i++)
-      lst.push_back(char_array_to_string(pmp->SF[i] + MAXSYMB, MAXPHNAME));
+    if (isSorptionPhaseMultiObj(nO)) {
+      for (i = 0; i < std::min<long int>(pmp->FIa, nOsz); i++)
+        lst.push_back(char_array_to_string(
+            pmp->SF[pmp->FIs - pmp->FIa + i] + MAXSYMB, MAXPHNAME));
+    } else {
+      for (i = 0; i < std::min<long int>(pmp->FI, nOsz); i++)
+        lst.push_back(char_array_to_string(pmp->SF[i] + MAXSYMB, MAXPHNAME));
+    }
     break;
   case A_phxicx:
     for (i = 0; i < pmp->N; i++)
@@ -1578,9 +1650,15 @@ void TMulti::getNamesList(int nO, TCStringArray &lst) {
           char_array_to_string(mup->SM[i] + MAXSYMB + MAXDRGROUP, MAXDCNAME));
     break;
   case A_PHx:
-    for (i = 0; i < mup->Fi; i++)
-      lst.push_back(
-          char_array_to_string(mup->SF[i] + MAXSYMB + MAXPHSYMB, MAXPHNAME));
+    if (isSorptionPhaseSysObj(nO)) {
+      for (i = 0; i < std::min<long int>(mup->Fia, nOsz); i++)
+        lst.push_back(char_array_to_string(
+            mup->SF[mup->Fis - mup->Fia + i] + MAXSYMB + MAXPHSYMB, MAXPHNAME));
+    } else {
+      for (i = 0; i < mup->Fi; i++)
+        lst.push_back(
+            char_array_to_string(mup->SF[i] + MAXSYMB + MAXPHSYMB, MAXPHNAME));
+    }
     break;
   case A_phxMGPx: // GEM2MT only, LNplace = 1 (MULTI)
     for (i = 0; i < mtp->nPG; i++)

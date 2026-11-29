@@ -1188,62 +1188,89 @@ void TSyst::unpackData() {
   // copy static data
   memcpy(&sy.N, STat->ssp->DM, 22 * sizeof(short));
   memcpy(&sy.Pmin, STat->ssp->PPm, 20 * sizeof(float));
+  bool syseq_out_of_sync = false;
   // copy dynamic data
-  if (sy.PbIC != S_OFF)
+  if (sy.PbIC != S_OFF && STat->ssp->nnc)
     for (i = 0; i < sy.Na; i++) // nnc no zero in BI
     {
-      sy.BIun[STat->ssp->nnc[i]] = STat->ssp->BIun[i];
-      sy.BI[STat->ssp->nnc[i]] = STat->ssp->BI[i];
+      ind = STat->ssp->nnc[i];
+      if (ind < 0 || ind >= mup->N) {
+        syseq_out_of_sync = true;
+        continue;
+      }
+      sy.BIun[ind] = STat->ssp->BIun[i];
+      sy.BI[ind] = STat->ssp->BI[i];
     }
-  if (sy.PbAC != S_OFF && mup->La > 0)
+  if (sy.PbAC != S_OFF && mup->La > 0 && STat->ssp->llc)
     for (i = 0; i < sy.La; i++) // llc no zero in XeA
     {
-      sy.Acl[STat->ssp->llc[i]] = STat->ssp->Acl[i];
-      sy.XAun[STat->ssp->llc[i]] = STat->ssp->XAun[i];
-      sy.XeA[STat->ssp->llc[i]] = STat->ssp->XeA[i];
+      ind = STat->ssp->llc[i];
+      if (ind < 0 || ind >= mup->La) {
+        syseq_out_of_sync = true;
+        continue;
+      }
+      sy.Acl[ind] = STat->ssp->Acl[i];
+      sy.XAun[ind] = STat->ssp->XAun[i];
+      sy.XeA[ind] = STat->ssp->XeA[i];
     }
-  if (sy.PbPH != S_OFF)
+  if (sy.PbPH != S_OFF && STat->ssp->phc)
     for (i = 0; i < sy.Fib; i++) // phc no zero in Phm
     {
       ind = Prf->indPH(STat->ssp->phc[i]);
-      if (ind < 0)
+      if (ind < 0 || ind >= mup->Fi) {
+        syseq_out_of_sync = true;
         continue;
+      }
       sy.XPun[ind] = STat->ssp->XPun[i];
       sy.Phm[ind] = STat->ssp->Phm[i];
     }
-  if (sy.PbDC != S_OFF)
+  if (sy.PbDC != S_OFF && STat->ssp->dcc)
     for (i = 0; i < sy.Lb; i++) // dcc no zero in XeD
     {
       ind = Prf->indDC(STat->ssp->dcc[i]);
-      if (ind < 0)
+      if (ind < 0 || ind >= mup->L) {
+        syseq_out_of_sync = true;
         continue;
+      }
       sy.XDun[ind] = STat->ssp->XDun[i];
       sy.XeD[ind] = STat->ssp->XeD[i];
     }
   memset(sy.Icl, S_OFF, mup->N);
-  for (i = 0; i < sy.N; i++) // nnf IC ON in system
-  {
-    sy.Icl[STat->ssp->nnf[i]] = S_ON;
-    sy.B[STat->ssp->nnf[i]] = STat->ssp->B[i];
-    if (sy.PdelB != S_OFF && sy.PbIC != S_OFF)
-      sy.delB[STat->ssp->nnf[i]] = STat->ssp->delB[i];
-  }
+  if (STat->ssp->nnf)
+    for (i = 0; i < sy.N; i++) // nnf IC ON in system
+    {
+      ind = STat->ssp->nnf[i];
+      if (ind < 0 || ind >= mup->N) {
+        syseq_out_of_sync = true;
+        continue;
+      }
+      sy.Icl[ind] = S_ON;
+      sy.B[ind] = STat->ssp->B[i];
+      if (sy.PdelB != S_OFF && sy.PbIC != S_OFF && STat->ssp->delB)
+        sy.delB[ind] = STat->ssp->delB[i];
+    }
   memset(sy.Pcl, S_ON, mup->Fi);
-  for (i = 0; i < STat->ssp->DM[22]; i++) // phf phase OFF in system
-  {
-    ind = Prf->indPH(STat->ssp->phf[i]);
-    if (ind < 0)
-      continue;
-    sy.Pcl[ind] = S_OFF;
-  }
+  if (STat->ssp->phf)
+    for (i = 0; i < STat->ssp->DM[22]; i++) // phf phase OFF in system
+    {
+      ind = Prf->indPH(STat->ssp->phf[i]);
+      if (ind < 0 || ind >= mup->Fi) {
+        syseq_out_of_sync = true;
+        continue;
+      }
+      sy.Pcl[ind] = S_OFF;
+    }
   memset(sy.Dcl, S_ON, mup->L);
-  for (i = 0; i < STat->ssp->DM[23]; i++) // dcf dcomp OFF in system
-  {
-    ind = Prf->indDC(STat->ssp->dcf[i]);
-    if (ind < 0)
-      continue;
-    sy.Dcl[ind] = S_OFF;
-  }
+  if (STat->ssp->dcf)
+    for (i = 0; i < STat->ssp->DM[23]; i++) // dcf dcomp OFF in system
+    {
+      ind = Prf->indDC(STat->ssp->dcf[i]);
+      if (ind < 0 || ind >= mup->L) {
+        syseq_out_of_sync = true;
+        continue;
+      }
+      sy.Dcl[ind] = S_OFF;
+    }
 
   // SCM Modernization: Tier 1, Tier 2, and Tier 3 sorption data
   // For legacy syseq records, keep the clean modernized definitions from
@@ -1252,8 +1279,56 @@ void TSyst::unpackData() {
     for (i = 0; i < STat->ssp->DM[20]; i++) // pha Phase ON adsorption
     {
       ind = Prf->indPH(STat->ssp->pha[i]) - (mup->Fis - mup->Fia);
-      if (ind < 0 || ind >= mup->Fia)
+      if (ind < 0 || ind >= mup->Fia) {
+        syseq_out_of_sync = true;
         continue;
+      }
+
+      bool phase_has_nfsp = false;
+      if (sy.Nfsp) {
+        for (int s = 0; s < NSURFSITES; s++) {
+          if (!IsFloatEmpty(sy.Nfsp[ind][s][FSIT_S_DENSITY]) &&
+              sy.Nfsp[ind][s][FSIT_S_DENSITY] > 0.0f) {
+            phase_has_nfsp = true;
+            break;
+          }
+        }
+      }
+      bool syseq_has_nfsp = false;
+      if (STat->ssp->Nfsp) {
+        for (int s = 0; s < NSURFSITES; s++) {
+          if (!IsFloatEmpty(STat->ssp->Nfsp[i][s][FSIT_S_DENSITY]) &&
+              STat->ssp->Nfsp[i][s][FSIT_S_DENSITY] > 0.0f) {
+            syseq_has_nfsp = true;
+            break;
+          }
+        }
+      }
+      bool syseq_has_legacy_masdt = false;
+      if (STat->ssp->MASDT) {
+        for (j = 0; j < MNST; j++) {
+          if (!IsFloatEmpty(STat->ssp->MASDT[i][j][MSDT_FSUTSA]) &&
+              STat->ssp->MASDT[i][j][MSDT_FSUTSA] > 1.0001f) {
+            syseq_has_legacy_masdt = true;
+            break;
+          }
+        }
+      }
+      if ((phase_has_nfsp && !syseq_has_nfsp) || syseq_has_legacy_masdt) {
+        const int mu_ph = ind + (mup->Fis - mup->Fia);
+        const std::string ph_name =
+            (mu_ph >= 0 && mu_ph < mup->Fi)
+                ? char_array_to_string(mup->SF[mu_ph], MAXPHNAME)
+                : std::to_string(mu_ph);
+        gui_logger->warn(
+            "TSyst::LoadSys: keeping Phase Tier 1/2 sorption data for '{}' "
+            "(mu_idx={}, stale SysEq sorption data: phase_has_nfsp={}, "
+            "syseq_has_nfsp={}, syseq_has_legacy_masdt={})",
+            ph_name, mu_ph, phase_has_nfsp, syseq_has_nfsp,
+            syseq_has_legacy_masdt);
+        continue;
+      }
+
       // SCM Modernization: Tier 1 surface types / patches (MNST=4)
       for (j = 0; j < MNST; j++) {
         if (sy.PNfsp != S_OFF) {
@@ -1289,7 +1364,7 @@ void TSyst::unpackData() {
           sy.Xlam[ind][j] = STat->ssp->Xlam[i][j];
       }
       // SCM Modernization: Tier 2 surface site types (NSURFSITES=8)
-      if (sy.PNfsp != S_OFF && sy.Nfsp && STat->ssp->Nfsp) {
+      if (syseq_has_nfsp && sy.PNfsp != S_OFF && sy.Nfsp && STat->ssp->Nfsp) {
         for (j = 0; j < NSURFSITES; j++) {
           for (int c = 0; c < NFSIT; c++)
             sy.Nfsp[ind][j][c] = STat->ssp->Nfsp[i][j][c]; // SCM Modernization:
@@ -1305,12 +1380,14 @@ void TSyst::unpackData() {
   } else {
     phase_data_load();
   }
-  if (sy.PULim != S_OFF || sy.PLLim != S_OFF)
+  if ((sy.PULim != S_OFF || sy.PLLim != S_OFF) && STat->ssp->phk)
     for (i = 0; i < sy.Fik; i++) // phk  no zero in PUL/PLL
     {
       ind = Prf->indPH(STat->ssp->phk[i]);
-      if (ind < 0)
+      if (ind < 0 || ind >= mup->Fi) {
+        syseq_out_of_sync = true;
         continue;
+      }
 
       if (sy.PULim != S_OFF)
         sy.PUL[ind] = STat->ssp->PUL[i];
@@ -1319,12 +1396,14 @@ void TSyst::unpackData() {
       sy.RFLC[ind] = STat->ssp->RFLC[i];
       sy.RFSC[ind] = STat->ssp->RFSC[i];
     }
-  if (sy.DULim != S_OFF || sy.DLLim != S_OFF)
+  if ((sy.DULim != S_OFF || sy.DLLim != S_OFF) && STat->ssp->dck)
     for (i = 0; i < sy.Lk; i++) // dck  no zero in DUL/DLL
     {
       ind = Prf->indDC(STat->ssp->dck[i]);
-      if (ind < 0)
+      if (ind < 0 || ind >= mup->L) {
+        syseq_out_of_sync = true;
         continue;
+      }
 
       if (sy.DULim != S_OFF)
         sy.DUL[ind] = STat->ssp->DUL[i];
@@ -1333,24 +1412,30 @@ void TSyst::unpackData() {
       sy.RLC[ind] = STat->ssp->RLC[i];
       sy.RSC[ind] = STat->ssp->RSC[i];
     }
-  for (i = 0; i < sy.Le; i++) // dce  no zero in GEX/lnGmf
-  {
-    ind = Prf->indDC(STat->ssp->dce[i]);
-    if (ind < 0)
-      continue;
+  if (STat->ssp->dce)
+    for (i = 0; i < sy.Le; i++) // dce  no zero in GEX/lnGmf
+    {
+      ind = Prf->indDC(STat->ssp->dce[i]);
+      if (ind < 0 || ind >= mup->L) {
+        syseq_out_of_sync = true;
+        continue;
+      }
 
-    if (sy.PGEX != S_OFF)
-      sy.GEX[ind] = STat->ssp->GEX[i];
-    if (sy.PlnGf != S_OFF)
-      sy.lnGmf[ind] = STat->ssp->lnGmf[i];
-    if (sy.PParc != S_OFF)
-      sy.Pparc[ind] = STat->ssp->Pparc[i];
-  }
-  for (i = 0; i < sy.Fie; i++) // phe  no zero in YOF/Aalp
+      if (sy.PGEX != S_OFF)
+        sy.GEX[ind] = STat->ssp->GEX[i];
+      if (sy.PlnGf != S_OFF)
+        sy.lnGmf[ind] = STat->ssp->lnGmf[i];
+      if (sy.PParc != S_OFF)
+        sy.Pparc[ind] = STat->ssp->Pparc[i];
+    }
+  if (STat->ssp->phe)
+    for (i = 0; i < sy.Fie; i++) // phe  no zero in YOF/Aalp
   {
     ind = Prf->indPH(STat->ssp->phe[i]);
-    if (ind < 0)
+    if (ind < 0 || ind >= mup->Fi) {
+      syseq_out_of_sync = true;
       continue;
+    }
 
     if (sy.PAalp != S_OFF)
       sy.Aalp[ind] = STat->ssp->Aalp[i];
@@ -1369,19 +1454,127 @@ void TSyst::unpackData() {
       sy.XEpsC[ind][1] = STat->ssp->XEpsC[i][1];
     }
   }
-  // set sy.Ll
-  short ii = 0, Nn /*, k*/;
-  for (i = 0, j = 0 /*, k=0*/; i < mup->Fi; i++) {
+  // set sy.Ll and reconcile SysEq selections/dimensions if RMULTS changed
+  short ii = 0, Nn;
+  bool off_phase_has_on_dc = false;
+  bool on_phase_has_zero_dc = false;
+  short rec_Fi = 0, rec_Fis = 0, rec_Fia = 0;
+  short rec_L = 0, rec_Ls = 0, rec_Lsor = 0;
+  short rec_Lw = 0, rec_Lg = 0, rec_Lhc = 0;
+  for (i = 0, j = 0; i < mup->Fi; i++) {
     Nn = mup->Ll[i];
     ii += Nn;
     sy.Ll[i] = 0;
-    for (; j < ii; j++)
+    for (; j < ii; j++) {
       if (sy.Dcl[j] != S_OFF) {
-        sy.Ll[i]++;
-        /*k++;*/
+        if (sy.Pcl[i] == S_OFF)
+          off_phase_has_on_dc = true;
+        else
+          sy.Ll[i]++;
       }
+    }
+    if (sy.Pcl[i] != S_OFF && sy.Ll[i] == 0)
+      on_phase_has_zero_dc = true;
+  }
+  for (i = 0, j = 0, ii = 0; i < mup->Fi; i++) {
+    Nn = mup->Ll[i];
+    ii += Nn;
+    bool phase_on = (sy.Pcl[i] != S_OFF && sy.Ll[i] > 0);
+    if (phase_on) {
+      rec_Fi++;
+      if (i < mup->Fis) {
+        rec_Fis++;
+        rec_Ls += sy.Ll[i];
+        if (mup->PHC[i] == PH_SORPTION || mup->PHC[i] == PH_ADSSBEIL ||
+            mup->PHC[i] == PH_POLYEL)
+          rec_Fia++;
+      }
+      if (mup->PHC[i] == PH_PLASMA || mup->PHC[i] == PH_GASMIX ||
+          mup->PHC[i] == PH_FLUID)
+        rec_Lg += sy.Ll[i];
+      else if (mup->PHC[i] == PH_HCARBL)
+        rec_Lhc = sy.Ll[i];
+    }
+    for (; j < ii; j++) {
+      if (phase_on && sy.Dcl[j] != S_OFF) {
+        rec_L++;
+        switch (mup->DCC[j]) {
+        case DC_AQ_PROTON:
+        case DC_AQ_ELECTRON:
+        case DC_AQ_SPECIES:
+        case DC_AQ_SURCOMP:
+          rec_Lw++;
+          break;
+        default:
+          break;
+        }
+      }
+    }
+  }
+  if (rec_Fia > 0) {
+    for (j = std::max(0, mup->Ls - mup->Lads); j < mup->Ls; j++) {
+      if (sy.Dcl[j] != S_OFF && (strchr(SORPTION_DC, mup->DCC[j]) != NULL)) {
+        // Count only if its owning phase is also ON
+        short p_sum = 0;
+        bool p_on = false;
+        for (i = 0; i < mup->Fis; i++) {
+          if (j < p_sum + mup->Ll[i]) {
+            p_on = (sy.Pcl[i] != S_OFF && sy.Ll[i] > 0);
+            break;
+          }
+          p_sum += mup->Ll[i];
+        }
+        if (p_on)
+          rec_Lsor++;
+      }
+    }
+  }
+  if (syseq_out_of_sync || off_phase_has_on_dc || on_phase_has_zero_dc ||
+      rec_Fi != sy.Fi || rec_Fis != sy.Fis || rec_Fia != sy.Fia ||
+      rec_L != sy.L || rec_Ls != sy.Ls || rec_Lsor != sy.Lsor) {
+    gui_logger->warn(
+        "TSyst::unpackData: SysEq record out of sync with RMULTS "
+        "(mu Fi={}, L={}; stored sy Fi={}, Fis={}, Fia={}, L={}, Ls={}, Lsor={} "
+        "-> reconciled Fi={}, Fis={}, Fia={}, L={}, Ls={}, Lsor={}, "
+        "oob={}, off_ph_on_dc={}, on_ph_0dc={}); reconciling Pcl/Dcl/Ll and "
+        "clearing cached equilibrium state",
+        mup->Fi, mup->L, sy.Fi, sy.Fis, sy.Fia, sy.L, sy.Ls, sy.Lsor, rec_Fi,
+        rec_Fis, rec_Fia, rec_L, rec_Ls, rec_Lsor, syseq_out_of_sync,
+        off_phase_has_on_dc, on_phase_has_zero_dc);
+    for (i = 0, j = 0, ii = 0; i < mup->Fi; i++) {
+      Nn = mup->Ll[i];
+      ii += Nn;
+      if (sy.Pcl[i] == S_OFF) {
+        for (; j < ii; j++)
+          sy.Dcl[j] = S_OFF;
+        sy.Ll[i] = 0;
+      } else {
+        j = ii;
+        if (sy.Ll[i] == 0)
+          sy.Pcl[i] = S_OFF;
+      }
+    }
+    sy.Fi = rec_Fi;
+    sy.Fis = rec_Fis;
+    sy.Fia = rec_Fia;
+    sy.L = rec_L;
+    sy.Ls = rec_Ls;
+    sy.Lsor = rec_Lsor;
+    sy.Lw = rec_Lw;
+    sy.Lg = rec_Lg;
+    sy.Lhc = rec_Lhc;
+    STat->setCalcFlag(false);
   }
   sy.LO = (short)Prf->indDC(sy.LO);
+  if (sy.LO < 0 || sy.LO >= mup->L || mup->DCC[sy.LO] != DC_AQ_SOLVENT ||
+      sy.Dcl[sy.LO] == S_OFF) {
+    for (j = 0; j < mup->L; j++) {
+      if (sy.Dcl[j] != S_OFF && mup->DCC[j] == DC_AQ_SOLVENT) {
+        sy.LO = j;
+        break;
+      }
+    }
+  }
 }
 
 // packed system arrays (get size and alloc memory)

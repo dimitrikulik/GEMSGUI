@@ -380,23 +380,27 @@ void TMulti::multi_sys_dc() {
         st_val = 0;
       // If species binds to a site type via XSMD and Nfsp defines its surface type,
       // ensure consistency with the site's allocated surface type
-      int ka = 0;
+      int kka = -1;
       if (pm.FIa > 0) {
         int k_curr = 0, sumL = 0;
         for (k_curr = 0; k_curr < pm.FIs; k_curr++) {
           if (j < sumL + pm.L1[k_curr]) break;
           sumL += pm.L1[k_curr];
         }
-        ka = k_curr - (pm.FIs - pm.FIa);
+        if (k_curr >= 0 && k_curr < pm.FIs)
+          kka = pm.muk[k_curr] - (mup->Fis - mup->Fia);
       }
-      if (st_val == 0 && syp->XSMD && syp->Nfsp && ka >= 0 && ka < pm.FIa) {
+      if (st_val == 0 && syp->XSMD && syp->Nfsp && kka >= 0 &&
+          kka < mup->Fia) {
         for (int ss = 0; ss < NSURFSITE; ss++) {
           char val = syp->XSMD[jja][ss];
           if ((val >= '1' && val <= '9') || (val >= 1 && val <= 9)) {
-            int site_st = (int)syp->Nfsp[ka][ss][FSIT_S_SURTYPE];
-            if (site_st >= 0 && site_st < MNST) {
-              st_val = site_st;
-              break;
+            if (!IsFloatEmpty(syp->Nfsp[kka][ss][FSIT_S_SURTYPE])) {
+              int site_st = (int)syp->Nfsp[kka][ss][FSIT_S_SURTYPE];
+              if (site_st >= 0 && site_st < MNST) {
+                st_val = site_st;
+                break;
+              }
             }
           }
         }
@@ -1048,14 +1052,18 @@ void TMulti::ph_sur_site_type_assign(int k, int jb, int je, int car_l[],
         st_val = st_c;
       if (st_val < 0)
         st_val = 0;
-      if (st_val == 0 && syp->XSMD && syp->Nfsp && ka >= 0 && ka < pm.FIa) {
+      int kka = kk - (mup->Fis - mup->Fia);
+      if (st_val == 0 && syp->XSMD && syp->Nfsp && kka >= 0 &&
+          kka < mup->Fia) {
         for (int ss = 0; ss < NSURFSITE; ss++) {
           char val = syp->XSMD[jja][ss];
           if ((val >= '1' && val <= '9') || (val >= 1 && val <= 9)) {
-            int site_st = (int)syp->Nfsp[ka][ss][FSIT_S_SURTYPE];
-            if (site_st >= 0 && site_st < MNST) {
-              st_val = site_st;
-              break;
+            if (!IsFloatEmpty(syp->Nfsp[kka][ss][FSIT_S_SURTYPE])) {
+              int site_st = (int)syp->Nfsp[kka][ss][FSIT_S_SURTYPE];
+              if (site_st >= 0 && site_st < MNST) {
+                st_val = site_st;
+                break;
+              }
             }
           }
         }

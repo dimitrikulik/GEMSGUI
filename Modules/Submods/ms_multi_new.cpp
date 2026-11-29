@@ -200,9 +200,10 @@ void TMulti::pm_GC_ods_link(long int k, long int jb, long int jpb, long int jdb,
   aObj[o_nas]->SetDim(pm.L1[k], pm.N);
   aObj[o_nxa]->SetPtr(pm.XF + k);
   aObj[o_nxaa]->SetPtr(pm.XFA + k);
-  if (pm.FIat > 0 && pm.FIa > 0 && pm.XfIEC) {
+  int ka = k - (pm.FIs - pm.FIa);
+  if (pm.FIat > 0 && pm.FIa > 0 && pm.XfIEC && ka >= 0 && ka < pm.FIa) {
     //    aObj[o_nxast]->SetPtr(pm.XFTS[k]);
-    aObj[o_nxcec]->SetPtr(pm.XfIEC[k][1]);
+    aObj[o_nxcec]->SetPtr(pm.XfIEC[ka][1]);
   } else {
     //    aObj[o_nxast]->SetPtr(0);
     aObj[o_nxcec]->SetPtr(nullptr);

@@ -97,6 +97,10 @@ void TProfil::Push(std::vector<CompItem> &aList, int aLine, short aDelta,
       [[fallthrough]];
     case VF3_1: // Do it for this item
       aList.push_back(CompItem(aLine, aDelta));
+      break;
+    default:
+      Error(dbKeywd, "Comparison error!");
+      break;
     }
   } else
     aList.push_back(CompItem(aLine, aDelta));
