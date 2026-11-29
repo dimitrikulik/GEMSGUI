@@ -60,8 +60,11 @@ struct TVal:
     */
     void* Alloc(int sz)
     {
+        alloc_bytes = 0;
         delete[] static_cast<T*>(ptr);
-        return ptr = new T[sz];
+        ptr = new T[sz];
+        alloc_bytes = static_cast<size_t>(sz) * sizeof(T);
+        return ptr;
     }
 
     /* returns double representations of the value
@@ -124,8 +127,10 @@ struct TValFixString:
     // see Alloc() description for TVal<T>
     void* Alloc(int sz)
     {
+        alloc_bytes = 0;
         delete[] static_cast<char*>(ptr);
         ptr = new char[len*sz + 1];
+        alloc_bytes = static_cast<size_t>(len) * static_cast<size_t>(sz);
         // +1 for simple maintenance w/'\0' at the end
         /// *static_cast<char*>(ptr)='\0';
         memset(ptr, '\0', len*sz + 1);
@@ -190,8 +195,10 @@ struct TValString:
     // see Alloc() description for TVal<T>
     void* Alloc(int sz)
     {
+        alloc_bytes = 0;
         delete[] static_cast<char*>(ptr);
         ptr = new char[(size=sz)+1];
+        alloc_bytes = static_cast<size_t>(size);
         memset(ptr, '\0', size + 1);
         ///*static_cast<char*>(ptr)='\0';
         return ptr;

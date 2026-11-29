@@ -33,6 +33,7 @@
 #include <cmath>
 #include <cstring>
 #include <unordered_map>
+#include <vector>
 
 int rkeycmp(const void *e1, const void *e2);
 int rkeycmp(const void *e1, const void *e2) {
@@ -268,6 +269,88 @@ void TPhase::dyn_set(int q) {
   ErrorIf(php != &ph[q], GetName(),
           "E01PHrem: Invalid access to ph in dyn_set()");
   memcpy(php->pst_, rt[nRT]->UnpackKey(), PH_RKLEN);
+
+  // Reset post-2005 static fields when loading legacy 22-object PHASE records
+  const bool isLegacy22Obj =
+      (db && db->LastRecNobj() > 0 &&
+       (static_cast<int>(db->LastRecNobj()) + db->FrstOD() - 1) == o_phsdval);
+  if (isLegacy22Obj) {
+    memcpy(ph[q].kin_t, "NNNNNNNN", 8);
+    ph[q].Pdqf = ph[q].Prcp = ph[q].PlPhl = ph[q].Psol = ph[q].Pdiel =
+        ph[q].Pdh = ph[q].Pres1 = ph[q].PEIpc = ph[q].PCDc = ph[q].PIsoC =
+        ph[q].PIsoS = ph[q].PsDiS = ph[q].Pres2 = ph[q].PrpCon =
+        ph[q].PumpCon = ph[q].PapCon = S_OFF;
+    ph[q].nlPh = ph[q].nlPc = ph[q].ndqf = ph[q].nrcp = ph[q].ncsolv =
+        ph[q].nsolv = ph[q].ncdiel = ph[q].ndiel = ph[q].ndh = ph[q].nPRk =
+        ph[q].nSkr = ph[q].nrpC = ph[q].naptC = ph[q].nAscC = ph[q].numpC =
+        ph[q].nFaces = ph[q].nEIl = ph[q].nEIp = ph[q].nCDc = ph[q].Res3 =
+        ph[q].nIsoC = ph[q].nIsoS = ph[q].mDe = ph[q].nSiT = ph[q].reserv = 0;
+    ph[q].Vpor = 0.f;
+    ph[q].fSAs = 1.f;
+    ph[q].fPV = 1.f;
+    ph[q].MsorI = 1e3f;
+    ph[q].psdC = ph[q].pvdC = ph[q].IEC = ph[q].fRes2 = 0.f;
+  }
+
+  // Normalize legacy sorption array dimensions in-memory to match C++ strides
+  bool normalizedLegacySorption = false;
+  auto normalizeSorptionTable = [&](int objId, ObjType expectType, int expectN,
+                                    int expectM, auto defaultCell) {
+    using Elem = decltype(defaultCell(0));
+    TObject *obj = aObj[objId].get();
+    if (!obj || obj->IsNull() || expectN <= 0 || expectM <= 0 ||
+        obj->GetType() != expectType)
+      return;
+    const int oldN = obj->GetN();
+    const int oldM = obj->GetM();
+    if (oldN == expectN && oldM == expectM)
+      return;
+    normalizedLegacySorption = true;
+    const auto *src = static_cast<const Elem *>(obj->GetPtr());
+    std::vector<Elem> oldCopy(src, src + static_cast<size_t>(oldN) * oldM);
+    obj->Free();
+    auto *dst = static_cast<Elem *>(obj->Alloc(expectN, expectM, expectType));
+    for (int r = 0; r < expectN; ++r) {
+      for (int c = 0; c < expectM; ++c)
+        dst[r * expectM + c] = defaultCell(c);
+    }
+    const int copyN = std::min(oldN, expectN);
+    const int copyM = std::min(oldM, expectM);
+    for (int r = 0; r < copyN; ++r) {
+      for (int c = 0; c < copyM; ++c)
+        dst[r * expectM + c] = oldCopy[r * oldM + c];
+    }
+  };
+
+  static constexpr char kScmcRowDef[NSCMC] = {SC_NOT_USED, SACT_INDEF};
+  static constexpr char kSatcRowDef[MNCAS] = {CST_0, SACT_INDEF, CCA_VOL,
+                                              CST_0};
+  auto scmcDef = [](int c) -> char { return kScmcRowDef[c]; };
+  auto satcDef = [](int c) -> char { return kSatcRowDef[c]; };
+  auto charEmptyDef = [](int) -> char { return CHAR_EMPTY; };
+  auto floatEmptyDef = [](int) -> float { return FLOAT_EMPTY; };
+
+  normalizeSorptionTable(o_phscmc, A_, MNST, NSCMC, scmcDef);
+  normalizeSorptionTable(o_phxfiec, F_, MNST, NCIEC, floatEmptyDef);
+  normalizeSorptionTable(o_phmsdt, F_, MNST, NMSDT, floatEmptyDef);
+  normalizeSorptionTable(o_phcapt, F_, MNST, NCAZP, floatEmptyDef);
+  normalizeSorptionTable(o_phfsit, F_, NSURFSITE, NFSIT, floatEmptyDef);
+  if (ph[q].nDC > 0) {
+    normalizeSorptionTable(o_phsatc, A_, ph[q].nDC, MNCAS, satcDef);
+    normalizeSorptionTable(o_phmasdj, F_, ph[q].nDC, DNFCN, floatEmptyDef);
+    normalizeSorptionTable(o_phxsmd, A_, ph[q].nDC, NSURFSITE, charEmptyDef);
+    normalizeSorptionTable(o_phmcdc, F_, ph[q].nDC, DMCDC, floatEmptyDef);
+  }
+  if (ph[q].NsuT > MNST) {
+    ph[q].NsuT = MNST;
+    normalizedLegacySorption = true;
+  }
+  if (normalizedLegacySorption) {
+    gui_logger->warn(
+        "Normalized legacy sorption array dimensions in-memory for phase {}",
+        char_array_to_string(php->pst_, PH_RKLEN));
+  }
+
   ph[q].SCMC = static_cast<char (*)[NSCMC]>(aObj[o_phscmc]->GetPtr());
   ph[q].FsiT = static_cast<float (*)[NFSIT]>(aObj[o_phfsit]->GetPtr());
   ph[q].XfIEC = static_cast<float (*)[NCIEC]>(aObj[o_phxfiec]->GetPtr());

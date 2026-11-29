@@ -19,8 +19,11 @@
 //
 
 #include "s_formula.h"
+#include "GEMS3K/v_detail.h"
 #include "m_icomp.h"
 #include "service.h"
+#include <cmath>
+#include <cstdlib>
 
 const char* BLANK_SYMBOLS =" \t\n";
 
@@ -112,21 +115,24 @@ void Formuan::icadd(  std::vector<ICTERM>& itt_, ICTERM it )
 
 //add component to sorted list
 void Formuan::icadd(  std::vector<ICTERM>& itt_, const char *icn,
-                      const char *iso, int val, double csto )
+                      const char *iso, double val, double csto )
 {
     ICTERM term( icn, iso, val, csto );
     icadd( itt_, term );
 }
 
-int Formuan::ictcomp( std::vector<ICTERM>& itt_, size_t ii, std::string& ick, int val )
+int Formuan::ictcomp( std::vector<ICTERM>& itt_, size_t ii, std::string& ick, double val )
 {
-    //int iRet = memcmp( itt_[ii].ick.c_str(), ick, MAXICNAME+MAXSYMB );
-    //if( iRet ) return( iRet );
     if( itt_[ii].ick < ick ) return(-1);
     if( itt_[ii].ick > ick ) return(1);
-    if( itt_[ii].val < val ) return(-1);
-    if( itt_[ii].val > val ) return(1);
-    return(0);
+    const bool aEmpty = IsDoubleEmpty(itt_[ii].val);
+    const bool bEmpty = IsDoubleEmpty(val);
+    if( aEmpty && bEmpty ) return(0);
+    if( aEmpty ) return(-1);
+    if( bEmpty ) return(1);
+    constexpr double kValTol = 1e-9;
+    if( std::fabs(itt_[ii].val - val) <= kValTol ) return(0);
+    return (itt_[ii].val < val) ? -1 : 1;
 }
 
 
@@ -183,7 +189,7 @@ void Formuan::charge(std::vector<ICTERM>& tt)
                         aZ = cha * sign;
     default:            break;
  }
- icadd( tt, CHARGE_NAME, CHARGE_TYPE, 1, aZ );
+ icadd( tt, CHARGE_NAME, CHARGE_TYPE, 1.0, aZ );
 }
 
 //get <fterm>  ::= <icterm> | <icterm><icterm>
@@ -262,7 +268,7 @@ void Formuan::scanElem( std::vector<ICTERM>& itt_, std::string& startPos )
         {
           std::string isotop = std::string(ISOTOPE_N);
           std::string icName = "";
-          int val = SHORT_EMPTY;;
+          double val = DOUBLE_EMPTY;
 
           scanIsotope( isotop, startPos);
           scanICsymb( icName, startPos);
@@ -299,9 +305,11 @@ void Formuan::getReal( double& valReal, std::string& cur)
         Error( cur, "Real number scan error");
 }
 
-// get <valence>   ::= |-<integer>| \ |+<integer>| \ |<integer>|
-//  <integer>    ::= <num>
-void Formuan::scanValence( int& val, std::string& cur)
+// get <valence>   ::= |-<real>| \ |+<real>| \ |<real>|
+//  <real>    ::= <num>.<num> | <num>. | .<num> | <num>
+//  <num>     ::= <digit> | <num><digit>
+//  <digit>   ::= 0 |  1 |  2 |  3 |  4 |  5 |  6 |  7 |  8 |  9
+void Formuan::scanValence( double& val, std::string& cur)
 {
     xblanc( cur );
     if( cur.empty() )
@@ -311,16 +319,46 @@ void Formuan::scanValence( int& val, std::string& cur)
         return;
 
     cur = cur.substr(1);
-    if(cur.empty())
+    if( cur.empty() )
         Error( cur,  "Term valence scan error");
 
     size_t ti = cur.find_first_of(B_VALENT);
-    if( ti >= 3 || ti==std::string::npos )
+    if( ti == 0 || ti == std::string::npos || ti > 32 )
         Error( cur,  "Term valence scan error");
 
-    if( !sscanf( cur.c_str(), " %d", &val ))
-        Error( cur, "Integer number scan error");
-    cur = cur.substr(ti+1);
+    std::string token = cur.substr(0, ti);
+    size_t pos = 0;
+    if( token[pos] == '+' || token[pos] == '-' )
+        ++pos;
+
+    bool hasDigit = false;
+    bool hasDot = false;
+    for( ; pos < token.size(); ++pos )
+    {
+        const unsigned char ch = static_cast<unsigned char>(token[pos]);
+        if( ch >= '0' && ch <= '9' )
+        {
+            hasDigit = true;
+        }
+        else if( ch == '.' && !hasDot )
+        {
+            hasDot = true;
+        }
+        else
+        {
+            Error( cur, "Term valence scan error");
+        }
+    }
+    if( !hasDigit )
+        Error( cur, "Term valence scan error");
+
+    char *endptr = nullptr;
+    double parsed = std::strtod(token.c_str(), &endptr);
+    if( endptr != token.c_str() + token.size() || !std::isfinite(parsed) )
+        Error( cur, "Real valence number scan error");
+
+    val = parsed;
+    cur = cur.substr(ti + 1);
 }
 
 // /3/H2/18/O             isotopic form of water.
@@ -470,7 +508,7 @@ void TFormula::fo_unpak( std::vector<ICTERM>& itt_ )
         aSC.push_back( itt_[i].stoc );
         aVal.push_back( itt_[i].val  );
 
-        if( itt_[i].val != SHORT_EMPTY/*I_EMPTY*/ && itt_[i].ick_iso[0] != 'z' )
+        if( !IsDoubleEmpty(itt_[i].val) && itt_[i].ick_iso[0] != 'z' )
             aZ += itt_[i].stoc * itt_[i].val;
     }
 }
@@ -657,8 +695,8 @@ size_t TFormula::Fmwtz( double &Z, double &mW, double &eS, short *lAn )
         mW += Sc * aIC->icp->awt;
         eS += Sc * aIC->icp->aSs;
         lAn[i] = aIC->icp->num;    // getting atomic number
-        if( aVal[i] == SHORT_EMPTY/*I_EMPTY*/ )
-            aVal[i] = aIC->icp->val;
+        if( IsDoubleEmpty(aVal[i]) )
+            aVal[i] = static_cast<double>(aIC->icp->val);
         Z += Sc * aVal[i];
         if( ICs[MAXICNAME] == IC_CHARGE )
             Zf = Sc;
@@ -702,8 +740,8 @@ size_t TFormula::Fmwtz( double &Z, double &mW, double &eS, short *lAn, double &N
         mW += Sc * aIC->icp->awt;
         eS += Sc * aIC->icp->aSs;
         lAn[i] = aIC->icp->num;    // getting atomic number
-        if( aVal[i] == SHORT_EMPTY/*I_EMPTY*/ )
-            aVal[i] = aIC->icp->val;
+        if( IsDoubleEmpty(aVal[i]) )
+            aVal[i] = static_cast<double>(aIC->icp->val);
         Z += Sc * aVal[i];
         if( ICs[MAXICNAME] == IC_CHARGE )
             Zf = Sc;
@@ -768,8 +806,8 @@ void TFormula::Stm_line( int N, double *Sml, char *ICsym, short *ICval )
         if( jj==-1 )
             Error( icsp, "E33FPrun: This is not a symbol of IComp!");
         Sml[jj] += aSC[i];
-        if( aVal[i] == SHORT_EMPTY && ICval )
-            aVal[i] = ICval[jj];
+        if( IsDoubleEmpty(aVal[i]) && ICval )
+            aVal[i] = static_cast<double>(ICval[jj]);
     }
     ii = aCn.size();
     if( ii < 1 || !ICval )

@@ -1144,6 +1144,7 @@ void TPhase::newAqGasPhase(const std::string &akey, const std::string &gkey,
                            int file, const char amod, const char gmod,
                            float apar[4], /*float gpar[4],*/
                            bool useLst, TCStringArray lst) {
+  ods_link(0);
   //    TProfil *aPa= dynamic_cast<TProfil *>( aMod[RT_PARAM].get());
   const char *part;
   char nbuf[MAXFORMULA * 2], neutbuf[16], H2Obuf[16], tempdbuf[16];
@@ -1361,11 +1362,25 @@ void TPhase::AssemblePhase(const std::string &key, const char *part,
 
   // Initializing
   memcpy(php->kin_t, "NNNNNNNN", 8);
+  php->Pdqf = php->Prcp = php->PlPhl = php->Psol = php->Pdiel = php->Pdh =
+      php->Pres1 = php->PEIpc = php->PCDc = php->PIsoC = php->PIsoS =
+      php->PsDiS = php->Pres2 = php->PrpCon = php->PumpCon = php->PapCon =
+      S_OFF;
   php->Nsd = 0;
   php->nDC = 0;
   php->NsuT = php->nMoi = 0;
+  php->nlPh = php->nlPc = php->ndqf = php->nrcp = php->ncsolv = php->nsolv =
+      php->ncdiel = php->ndiel = php->ndh = php->nPRk = php->nSkr =
+      php->nrpC = php->naptC = php->nAscC = php->numpC = php->nFaces =
+      php->nEIl = php->nEIp = php->nCDc = php->Res3 = php->nIsoC =
+      php->nIsoS = php->mDe = php->nSiT = php->reserv = 0;
   php->Asur = php->Sigma0 = php->SigmaG = php->R0p = php->h0p = php->Eps =
       php->Cond = php->Rsp1 = 0.;
+  php->Vpor = 0.f;
+  php->fSAs = 1.f;
+  php->fPV = 1.f;
+  php->MsorI = 1e3f;
+  php->psdC = php->pvdC = php->IEC = php->fRes2 = 0.f;
 
   // Get lists
   TCStringArray aDclist;

@@ -39,19 +39,26 @@ struct TValBase
 
     bool dynamic;	// object is dynamic
     void* ptr;		// pointer to the value
+    size_t alloc_bytes = 0; // actual heap allocation size in bytes
 
-    TValBase(bool d) : dynamic(d), ptr(nullptr)
+    TValBase(bool d) : dynamic(d), ptr(nullptr), alloc_bytes(0)
     {}
 
     virtual ~TValBase();
 
     void SetPtr(void* p)
     {
+        if( p != ptr )
+            alloc_bytes = 0;
         ptr = p;
     }
     void* GetPtr() const
     {
         return ptr;
+    }
+    size_t AllocBytes() const
+    {
+        return alloc_bytes;
     }
 
     virtual void* Alloc(int sz) = 0;

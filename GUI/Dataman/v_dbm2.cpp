@@ -331,6 +331,7 @@ int TDataBase::getrec( RecEntry& rep, GemDataStream& f, RecHead& rh )
              "Error reading database record key" );
     StillLen -= f.gcount();  //???+1
     // test
+    lastRecNobj = rh.Nobj;
     bool flag_spppar = false;
     for( j=0; j<rh.Nobj/*nOD*/; j++ )   // get objects from file
     {
@@ -351,6 +352,12 @@ int TDataBase::getrec( RecEntry& rep, GemDataStream& f, RecHead& rh )
         StillLen -= aObj[j+frstOD]->ofDB(f);
         if (j+frstOD == o_spppar )
             flag_spppar = true;
+    }
+    // Free trailing dynamic objects absent from shorter legacy records
+    for( j = rh.Nobj; j < nOD; j++ )
+    {
+        if( aObj[j+frstOD]->IsDynamic() )
+            aObj[j+frstOD]->Free();
     }
     if( StillLen!=0 && rep.len!=0 && !flag_spppar)
         Error( GetKeywd(),

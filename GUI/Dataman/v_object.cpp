@@ -319,23 +319,37 @@ void *TObject::Alloc(int newN, int newM, ObjType newType) {
   int m = std::min(M, newM);
 
   if (!IsNull()) {
+    const size_t allocBytes = pV->AllocBytes();
+    const int csize = pV->cSize();
+    const bool hasBounds = (allocBytes > 0 && csize > 0);
+    const int maxOldCells =
+        hasBounds ? static_cast<int>(allocBytes / static_cast<size_t>(csize))
+                  : 0;
+
     if (Type == newType || (Type > S_ && newType > S_) ||
         (Type < S_ && newType < S_)) {
       if (Type < S_ && Type != A_ && Type != B_ && Type != H_) // S_==0, no
       {
         for (int ii = 0; ii < n; ii++)
           for (int jj = 0; jj < m; jj++) {
-            double v = pV->Get(ndx(ii, jj));
+            const int oldIdx = ndx(ii, jj);
+            if (hasBounds && (oldIdx < 0 || oldIdx >= maxOldCells))
+              continue;
+            double v = pV->Get(oldIdx);
             pV1->Put(v, ii * newM + jj);
           }
       } else // strings copying
       {
-        if (Type == S_)
-          pV1->SetString(GetString(0).c_str(), 0);
-        else // FixString or A_, B_, H_
+        if (Type == S_) {
+          if (!hasBounds || allocBytes > 0)
+            pV1->SetString(GetString(0).c_str(), 0);
+        } else // FixString or A_, B_, H_
           for (int ii = 0; ii < n; ii++)
             for (int jj = 0; jj < m; jj++) {
-              std::string str = pV->GetString(ndx(ii, jj));
+              const int oldIdx = ndx(ii, jj);
+              if (hasBounds && (oldIdx < 0 || oldIdx >= maxOldCells))
+                continue;
+              std::string str = pV->GetString(oldIdx);
               pV1->SetString(str.c_str(), ii * newM + jj);
             }
       }
@@ -608,6 +622,11 @@ int TObject::ofDB(GemDataStream &f) {
 
   if (!ssize)
     cmp = 2;
+  else if (IsDynamic() &&
+           (IsNull() || Type != Otype ||
+            pV->AllocBytes() < static_cast<size_t>(ssize) || psize != ssize ||
+            N != Odim_N || M != Odim_M))
+    cmp = -1;
   else if (Type != Otype)
     cmp = -2;
   else if (psize == ssize
@@ -627,7 +646,9 @@ int TObject::ofDB(GemDataStream &f) {
   case -1: // old size < new size
   case -2: // old Type != new Type
     if (IsDynamic()) {
-      Alloc(Odim_N, Odim_M, Otype);
+      Free();
+      const int allocN = (Otype == S_) ? std::max(1, Odim_N) : Odim_N;
+      Alloc(allocN, Odim_M, Otype);
       check();
     } else {
       if (Otype == S_ && cmp == -1)

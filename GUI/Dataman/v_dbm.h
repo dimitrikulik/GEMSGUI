@@ -224,6 +224,7 @@ class TDataBase
 
     //work param
     time_t crt;
+    unsigned char lastRecNobj = 0;
 
 protected:
 
@@ -346,6 +347,14 @@ public:
     unsigned char GetObjCount() const
     {
         return nOD;
+    }
+    unsigned char LastRecNobj() const
+    {
+        return lastRecNobj;
+    }
+    int FrstOD() const
+    {
+        return frstOD;
     }
 
 

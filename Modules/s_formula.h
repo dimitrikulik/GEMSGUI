@@ -29,10 +29,10 @@ struct ICTERM     // description of parsed element
 {
     std::string ick;
     std::string ick_iso;
-    int val;             // valence IC
-    double stoc;          // stoich. coef.
+    double val;          // valence IC (DOUBLE_EMPTY if unspecified)
+    double stoc;         // stoich. coef.
 
-    ICTERM( const char* aIck, const char* aIso, int aVal, double aStoc ):
+    ICTERM( const char* aIck, const char* aIso, double aVal, double aStoc ):
             ick(aIck), ick_iso(aIso), val(aVal), stoc(aStoc)
     {}
 };
@@ -66,9 +66,9 @@ class Formuan  // stack for analyzing formula
 protected:
 
     void icadd(  std::vector<ICTERM>& itt_, const char *icn,
-                 const char *iso, int val, double csto );
+                 const char *iso, double val, double csto );
     void icadd(  std::vector<ICTERM>& itt_, ICTERM it );
-    int ictcomp( std::vector<ICTERM>& itt_, size_t ii, std::string& ick, int val );
+    int ictcomp( std::vector<ICTERM>& itt_, size_t ii, std::string& ick, double val );
 
 
     inline bool iscapl( char ch )  // is cap letter
@@ -87,7 +87,7 @@ protected:
     void scanFterm( std::vector<ICTERM>& itt_, std::string& startPos, char endSimb );
     void scanElem( std::vector<ICTERM>& itt_, std::string& cur );
     void getReal( double& real, std::string& cur);
-    void scanValence( int& val, std::string& cur);
+    void scanValence( double& val, std::string& cur);
     void scanIsotope( std::string& isotop, std::string& cur);
     void scanICsymb(  std::string& icName, std::string& cur);
 
@@ -109,7 +109,7 @@ class TFormula  // description of disassembled formula token
 
     std::vector<std::string>  aCn;  // list of IC
     std::vector<double> aSC;  // list of stoichiometric coef.
-    std::vector<short> aVal;  // list of valence numbers
+    std::vector<double> aVal; // list of valence numbers (DOUBLE_EMPTY if unspecified)
     //std::vector<MOITERM> moit_;
 
     std::string aFormula;  // analayzed formula
@@ -133,7 +133,7 @@ public:
     {
         return aSC[ii];
     }
-    short GetVal( size_t ii ) const
+    double GetVal( size_t ii ) const
     {
         return aVal[ii];
     }
