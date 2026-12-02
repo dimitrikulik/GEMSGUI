@@ -3876,7 +3876,7 @@
         "hint": "List of DC names involved in multicomponent phases only ",
         "id": "o_wd_sm2",
         "label": "DCnam2",
-        "ndxs": "N",
+        "ndxs": "j",
         "type": 16
     },
     {
@@ -3886,7 +3886,7 @@
         "hint": "List of DC names involved in sorption phases only ",
         "id": "o_wd_sm3",
         "label": "DCnam3",
-        "ndxs": "N",
+        "ndxs": "s",
         "type": 16
     },
     {
@@ -3896,7 +3896,7 @@
         "hint": "List of names of multicomponent phases in the system ",
         "id": "o_wd_sf2",
         "label": "PHnam2",
-        "ndxs": "N",
+        "ndxs": "a",
         "type": 20
     },
     {
@@ -3906,7 +3906,7 @@
         "hint": "List of names of sorption phases ('x','y','z') in the system ",
         "id": "o_wd_sf3",
         "label": "PHnam3",
-        "ndxs": "N",
+        "ndxs": "a",
         "type": 20
     },
     {
@@ -4253,10 +4253,10 @@
         "dimM": 8,
         "dimN": 3,
         "dyna": true,
-        "hint": "new: denticity of surface species per surface site (site allocation) (-> L1[k]*LsISmo[k][3]] )",
+        "hint": "new: Denticity of surface species per surface site (site allocation) ja -> [Lads][8]",
         "id": "o_wi_xsmd",
         "label": "xSMd",
-        "ndxs": "N",
+        "ndxs": "s",
         "type": "L_"
     },
     {
@@ -4273,10 +4273,10 @@
         "dimM": 1,
         "dimN": 4,
         "dyna": true,
-        "hint": "new: Charges of surface species DC allocated to EIL planes k -> += L1[k]*LsESmo[k][2]",
+        "hint": "new: Charges of surface species DC allocated to EIL planes ja -> [Lads][4]",
         "id": "o_wi_mcdc",
         "label": "mCDc",
-        "ndxs": "N",
+        "ndxs": "s",
         "type": "D_"
     },
     {
@@ -4306,7 +4306,7 @@
         "hint": "new: Mass (g) of sorbent (implicit in site-balance-based SCM phase) [Fis]",
         "id": "o_w_fwgts",
         "label": "FWGTS",
-        "ndxs": "N",
+        "ndxs": "a",
         "type": "D_"
     },
     {
@@ -4316,7 +4316,7 @@
         "hint": "new: ln isotherm-specific SACT for surface species [Ls_]",
         "id": "o_wo_lnsact",
         "label": "lnSACT",
-        "ndxs": "N",
+        "ndxs": "j",
         "type": "D_"
     },
     {
@@ -4326,7 +4326,7 @@
         "hint": "new: Frumkin or BET non-electrostatic activity coefficients [Ls_]",
         "id": "o_wo_lngamf",
         "label": "lnGamF",
-        "ndxs": "N",
+        "ndxs": "j",
         "type": "D_"
     },
     {
@@ -4336,7 +4336,7 @@
         "hint": "new: Coulombic terms (electrostatic activity coefficients) [Ls_]",
         "id": "o_wo_cterms",
         "label": "CTerms",
-        "ndxs": "N",
+        "ndxs": "j",
         "type": "D_"
     },
     {

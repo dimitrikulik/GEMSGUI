@@ -1467,7 +1467,8 @@ void TMulti::ET_translate(int nOet, int nOpex, int JB, int JE, int jb, int je,
         if (isSorptionPhaseMultiObj(nO)) {
           i -= (pmp->FIs - pmp->FIa);
           if (i < 0 || i >= pmp->FIa)
-            Error(name, "E06MSPrep: Phase is not an active sorption phase in GEM IPM work data lists...");
+            Error(name, "E06MSPrep: Phase is not an active sorption phase in "
+                        "GEM IPM work data lists...");
         }
         break;
       case A_PHx:
@@ -1476,7 +1477,8 @@ void TMulti::ET_translate(int nOet, int nOpex, int JB, int JE, int jb, int je,
           RMULTS *mup = TRMults::sm->GetMU();
           i -= (mup->Fis - mup->Fia);
           if (i < 0 || i >= mup->Fia)
-            Error(name, "E16MSPrep: Phase is not a sorption phase in Project system definition lists...");
+            Error(name, "E16MSPrep: Phase is not a sorption phase in Project "
+                        "system definition lists...");
         }
         break;
       case A_ACx:
@@ -1645,7 +1647,7 @@ void TMulti::getNamesList(int nO, TCStringArray &lst) {
           char_array_to_string(mup->SM[i] + MAXSYMB + MAXDRGROUP, MAXDCNAME));
     break;
   case A_DCSx:
-    for (i = mup->Ls + mup->Lads; i < mup->L; i++)
+    for (i = mup->Ls - mup->Lads; i < mup->Ls; i++)
       lst.push_back(
           char_array_to_string(mup->SM[i] + MAXSYMB + MAXDRGROUP, MAXDCNAME));
     break;
