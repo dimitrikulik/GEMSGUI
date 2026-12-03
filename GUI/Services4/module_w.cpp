@@ -171,7 +171,7 @@ void TCModuleImp::MakeQuery()
 void TCModuleImp::saveGraphData(jsonui::ChartData *data1)
 {
     rMod.SaveChartData(data1);
-    gui_logger->info("saveGraphData");
+    gui_logger->debug("saveGraphData");
 }
 
 // -------------- End of file module_w.cpp ----------------------

@@ -173,7 +173,7 @@ private:
     QXYSeries *newSeriesLine( const SeriesLineData& linedata );
     QScatterSeries *newScatterSeries( const SeriesLineData& linedata );
     void updateScatterSeries( QScatterSeries* series, const SeriesLineData& linedata );
-    void mapSeriesLine( QXYSeries *series, QVXYModelMapper *mapper,
+    std::shared_ptr<QVXYModelMapper> createSeriesMapper( QXYSeries *series,
                         ChartDataModel* chmodel, int ycolumn, int xcolumn );
 
     void addPlotLine( ChartDataModel* chmodel, int ycolumn, const SeriesLineData& linedata );
@@ -260,14 +260,30 @@ void PlotChartViewPrivate::updateScatterSeries( QScatterSeries* series, const Se
 
 }
 
-void PlotChartViewPrivate::mapSeriesLine( QXYSeries *series,
-                                          QVXYModelMapper *mapper, ChartDataModel* chmodel,
-                                          int ycolumn, int xcolumn )
+std::shared_ptr<QVXYModelMapper> PlotChartViewPrivate::createSeriesMapper(
+        QXYSeries *series, ChartDataModel* chmodel, int ycolumn, int xcolumn )
 {
-    mapper->setXColumn(xcolumn+1);
-    mapper->setYColumn(ycolumn+1);
+    // Offset by +1 because column 0 of ChartDataModel is the row index ("#").
+    // Only allocate and bind a mapper when both series and model column indices
+    // are valid; otherwise QtCharts' initializeXYFromModel() emits warnings for
+    // "Off" (xcol == -1) or hidden series, and QXYModelMapper::setSeries(nullptr)
+    // leaves m_series dangling across series replacement.
+    const int xcol = xcolumn + 1;
+    const int ycol = ycolumn + 1;
+    if( !series || !chmodel || xcol < 0 || ycol < 0 ||
+        xcol >= chmodel->columnCount() || ycol >= chmodel->columnCount() )
+    {
+        if( series )
+            series->clear();
+        return nullptr;
+    }
+
+    auto mapper = std::make_shared<QVXYModelMapper>();
+    mapper->setXColumn(xcol);
+    mapper->setYColumn(ycol);
     mapper->setSeries(series);
     mapper->setModel(chmodel);
+    return mapper;
 }
 
 void PlotChartViewPrivate::addPlotLine(
@@ -275,12 +291,11 @@ void PlotChartViewPrivate::addPlotLine(
 {
     // init series
     QXYSeries *series = newSeriesLine( linedata );
-    QVXYModelMapper *mapper = new QVXYModelMapper;
-    mapSeriesLine( series, mapper, chmodel, ycolumn, chmodel->getXColumn(linedata.getXColumn()) );
+    auto mapper = createSeriesMapper( series, chmodel, ycolumn, chmodel->getXColumn(linedata.getXColumn()) );
     if( series )
         chart->addSeries(series);
     gr_series.push_back(std::shared_ptr<QXYSeries>(series));
-    series_mapper.push_back(std::shared_ptr<QVXYModelMapper>(mapper));
+    series_mapper.push_back(std::move(mapper));
 }
 
 void PlotChartViewPrivate::addScatterSeries(
@@ -288,12 +303,11 @@ void PlotChartViewPrivate::addScatterSeries(
 {
     // init series
     QScatterSeries *series = newScatterSeries( linedata );
-    QVXYModelMapper *mapper = new QVXYModelMapper;
-    mapSeriesLine( series, mapper, chmodel, ycolumn, chmodel->getXColumn(linedata.getXColumn()) );
+    auto mapper = createSeriesMapper( series, chmodel, ycolumn, chmodel->getXColumn(linedata.getXColumn()) );
     if( series )
         chart->addSeries(series);
     gr_points.push_back(std::shared_ptr<QScatterSeries>(series));
-    points_mapper.push_back(std::shared_ptr<QVXYModelMapper>(mapper));
+    points_mapper.push_back(std::move(mapper));
 }
 
 
@@ -579,24 +593,29 @@ void PlotChartViewPrivate::highlightSeries( size_t line, bool enable )
 
 void PlotChartViewPrivate::updateSeriesLine( size_t nline )
 {
-    if( nline >= gr_data->linesNumber() )
+    if( nline >= gr_data->linesNumber() ||
+        nline >= gr_series.size() || nline >= series_mapper.size() ||
+        nline >= gr_points.size() || nline >= points_mapper.size() )
         return;
 
-    auto nplot =  gr_data->getPlot( nline );
+    size_t modelline = 0;
+    auto nplot = gr_data->getPlot( nline, &modelline );
     if( nplot < 0 )
         return;
     auto  srmodel = gr_data->modelData( static_cast<size_t>(nplot) );
     auto  linedata = gr_data->lineData( nline );
+    const int ycolumn = srmodel->getYColumn( modelline );
+    const int xcolumn = srmodel->getXColumn( linedata.getXColumn() );
 
-    // update series lines
+    // Destroy old mappers before deleting old series (Qt6 QXYModelMapper::setSeries(nullptr)
+    // disconnects signals without clearing m_series, leaving a dangling pointer).
+    series_mapper[nline].reset();
     QXYSeries *series = newSeriesLine(linedata );
-    // delete old series
     if( gr_series[nline].get())
         chart->removeSeries(gr_series[nline].get());
 
     gr_series[nline].reset( series );
-    series_mapper[nline]->setSeries(series);
-    series_mapper[nline]->setXColumn( srmodel->getXColumn(linedata.getXColumn())+1);
+    series_mapper[nline] = createSeriesMapper( series, srmodel, ycolumn, xcolumn );
     if( series )
     {
         chart->addSeries(series);
@@ -604,14 +623,13 @@ void PlotChartViewPrivate::updateSeriesLine( size_t nline )
         series->attachAxis(axisY);
     }
 
+    points_mapper[nline].reset();
     QScatterSeries *scatterseries = newScatterSeries( linedata );
-    // delete old series
     if( gr_points[nline].get())
         chart->removeSeries(gr_points[nline].get());
 
     gr_points[nline].reset( scatterseries );
-    points_mapper[nline]->setSeries(scatterseries);
-    points_mapper[nline]->setXColumn( srmodel->getXColumn(linedata.getXColumn())+1);
+    points_mapper[nline] = createSeriesMapper( scatterseries, srmodel, ycolumn, xcolumn );
     if( scatterseries )
     {
         chart->addSeries(scatterseries);
