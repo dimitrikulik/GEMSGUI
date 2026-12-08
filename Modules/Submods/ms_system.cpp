@@ -1015,6 +1015,40 @@ void TSyst::phase_data_load() {
   } /* k */
 }
 
+// Refresh Tier 1/2/3 sorption parameters and SSA into System from Phase records
+// for sorption phases that have php->Res3 == 1.
+void TSyst::refresh_sorption_from_phase() {
+  time_t crt;
+  TPhase *aPH = dynamic_cast<TPhase *>(aMod[RT_PHASE].get());
+  RMULTS *mup = TRMults::sm->GetMU();
+  if (!aPH || !mup || mup->Fia <= 0)
+    return;
+  aPH->ods_link(0);
+
+  for (short k = 0; k < mup->Fis; k++) {
+    switch (mup->PHC[k]) {
+    case PH_ADSSBEIL:
+    case PH_POLYEL:
+    case PH_SORPTION:
+      break;
+    default:
+      continue;
+    }
+    aPH->TryRecInp(mup->SF[k], crt, 0);
+    if (aPH->php->Res3 == 1) {
+      sorption_data_load(aPH, k);
+      if (sy.PAalp != S_OFF)
+        sy.Aalp[k] = aPH->php->Asur;
+      const std::string ph_name =
+          char_array_to_string(mup->SF[k], MAXPHNAME);
+      gui_logger->info(
+          "TSyst::refresh_sorption_from_phase: updated sorption parameters and "
+          "Aalp for '{}' (Res3=1, Pcl={})",
+          ph_name, sy.Pcl ? static_cast<int>(sy.Pcl[k]) : 0);
+    }
+  }
+}
+
 // #define mp(i,j) (aPH->php->MaSdj[(j)+(i)*D_F_CD_NP])
 //  Added on 25.10.2004 by KD
 
@@ -1453,6 +1487,9 @@ void TSyst::unpackData() {
       sy.XEpsC[ind][0] = STat->ssp->XEpsC[i][0];
       sy.XEpsC[ind][1] = STat->ssp->XEpsC[i][1];
     }
+  }
+  if (!STat->isLegacyScm()) {
+    refresh_sorption_from_phase();
   }
   // set sy.Ll and reconcile SysEq selections/dimensions if RMULTS changed
   short ii = 0, Nn;

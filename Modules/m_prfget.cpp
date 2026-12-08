@@ -635,6 +635,7 @@ void TProfil::PackSystat()
 void TProfil::CalcBcc()
 {
     //     Switchoffs etc. - most important for the users!
+    syst->refresh_sorption_from_phase();
     syst->SyTest();
     pVisor->Update();
     TSysEq::pm->CellChanged();

@@ -284,6 +284,7 @@ public:
   void setDefCheck();
 
   void mark_ph_to_dc();
+  void refresh_sorption_from_phase();
   void SyTest();
   void SyTestSizes();
   void setSizes();

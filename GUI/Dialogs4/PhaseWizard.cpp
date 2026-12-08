@@ -190,6 +190,7 @@ QWidget* parent):
     ui->nIsoC->setValue(size[18]);
     ui->nIsoS->setValue(size[19]);
     ui->mDe->setValue(size[20]);
+    ui->checkBoxUpdateSorpInBcc->setChecked(size[17] == 1);
 
     if( flgs[11] == '+' || isSorptionPhase )
         ui->checkBoxSorption->setChecked(true);
@@ -346,8 +347,9 @@ TCStringArray& phase_sel, TCStringArray& lDCr_sel )
     size[29]= ui->nSiT->value();
     size[27]= ui->pnaptC->value();
     size[28]= ui->pnAscC->value();
+    size[17]= ui->checkBoxUpdateSorpInBcc->isChecked() ? 1 : 0;
 
-    // 17, 21 reserved
+    // 21 reserved
 }
 
 double   PhaseWizard::getR2()

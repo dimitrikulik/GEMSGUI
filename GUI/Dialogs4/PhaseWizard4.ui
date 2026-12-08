@@ -1292,6 +1292,16 @@
                         </property>
                       </widget>
                     </item>
+                    <item row="7" column="0" colspan="2">
+                      <widget class="QCheckBox" name="checkBoxUpdateSorpInBcc">
+                        <property name="toolTip">
+                          <string>Switch for updating sorption parameters from this phase in BCC if this phase is used in SysEq: 1 yes, 0 no; default 0 (nEIl[3] / Res3)</string>
+                        </property>
+                        <property name="text">
+                          <string>Update sorption parameters from this Phase in BCC / SysEq (Res3 = 1; reset to 0 after recomputing)</string>
+                        </property>
+                      </widget>
+                    </item>
                   </layout>
                 </widget>
               </item>

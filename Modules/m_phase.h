@@ -150,8 +150,9 @@ typedef struct {        // Description of PHASE record (old part)
             // 1, max 4)
       nCDc, // new: number of charge distribution coefficients per surface
             // species (default 0 or max DMCDC = 4)
-      Res3, // reserved
-
+      Res3, // new: Switch for updating sorption parameters from this phase in
+            // BCC
+      // if phase is used in SysEq: 1 yes, 0 no; default 0
       // TSorpMod stuff non-EIL model
       nIsoC, // new: number of isotherm parameter coefficients per surface
              // species DC (default 0)

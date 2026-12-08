@@ -6933,7 +6933,7 @@
         "dimM": 4,
         "dimN": 1,
         "dyna": false,
-        "hint": "Number of electrostatic model layers (default: 0, maximum 4)_\n Number of electrostatic model parameters (per layer, default 1, max 4)_\n Number of charge distribution coefficients per surface species (default 0 or nEIl)_\n reserved",
+        "hint": "Number of electrostatic model layers (default: 0, maximum 4)_\n Number of electrostatic model parameters (per layer, default 1, max 4)_\n Number of charge distribution coefficients per surface species (default 0 or nEIl)_\n Switch for updating sorption parameters from this phase in BCC if this phase is used in SysEq: 1 yes, 0 no; default 0",
         "id": "o_phnei1",
         "label": "nEIl",
         "ndxs": "N",
