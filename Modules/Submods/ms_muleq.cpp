@@ -367,6 +367,13 @@ void TMulti::EqstatExpand( /*const char *key,*/ bool calcActivityModels/*, bool 
            } // j
         }  // k
 
+      resetEDLPotentialState();
+      resetSACTRelaxState();
+      resetSublatRelaxState();
+      const double saved_fitvar3 = pmp->FitVar[3];
+      const double saved_fitvar4 = pmp->FitVar[4];
+      pmp->FitVar[4] = -1.0; // Exact equilibrium evaluation without iterative damping
+
       if( calcActivityModels )  // added 10.04.2012  DK
       {
     	if( pmp->pIPN <=0 )  // mixing models finalized
@@ -377,32 +384,42 @@ void TMulti::EqstatExpand( /*const char *key,*/ bool calcActivityModels/*, bool 
         }
     	pmp->pIPN = 1;
 
-        //   double FitVar3 = pmp->FitVar[3];  // Debugging: Reset the smoothing factor
-        //   pmp->FitVar[3] = 1.0;
         CalculateActivityCoefficients( LINK_TP_MODE );
        // Computing DQF, FugPure and G wherever necessary; Activity coeffs are restored from lnGmo
-        //   pmp->FitVar[3]=FitVar3;  // Debugging
         CalculateActivityCoefficients( LINK_UX_MODE );
-
-        if(pmp->E && pmp->LO && pmp->Lads && pmp->FIa )  // Calling this only when sorption models are present
-        {
-            jb = 0;
-            je = 0;
-            for( k=0; k<pmp->FIs; k++ )
-            { // loop on solution phases
-               jb = je;
-               je += pmp->L1[k];
-               if( pmp->PHC[k] == PH_POLYEL || pmp->PHC[k] == PH_SORPTION || pmp->PHC[k] == PH_ADSSBEIL )
-               {
-		  if( pmp->PHC[0] == PH_AQUEL && pmp->XF[k] > pmp->DSM
-                       && (pmp->XFA[0] > pmp->ScMinM && pmp->XF[0] > pmp->XwMinM ))  // fixed 30.08.2009 DK
-		       GouyChapman( jb, je, k );
-               }
-            }
-        }
+        CalculateActivityCoefficients( LINK_PP_MODE );
       }
       else
-      {   double  LnGam = 0.;
+      {
+          if( pmp->E && pmp->LO && pmp->Lads && pmp->FIa )
+          {
+              jb = 0;
+              je = 0;
+              for( k=0; k<pmp->FIs; k++ )
+              {
+                 jb = je;
+                 je += pmp->L1[k];
+                 if( pmp->PHC[k] == PH_POLYEL || pmp->PHC[k] == PH_SORPTION || pmp->PHC[k] == PH_ADSSBEIL )
+                 {
+                    const int ka = k - (pmp->FIs - pmp->FIa);
+                    if( ka >= 0 && ka < pmp->FIa && pmp->XpsiA && pmp->XpsiB && pmp->XpsiC && pmp->XpsiD && pmp->XpsiZ )
+                    {
+                       for( int ist = 0; ist < MNST; ++ist )
+                       {
+                          pmp->XpsiA[ka][ist] = 0.0;
+                          pmp->XpsiB[ka][ist] = 0.0;
+                          pmp->XpsiC[ka][ist] = 0.0;
+                          pmp->XpsiD[ka][ist] = 0.0;
+                          pmp->XpsiZ[ka][ist] = 0.0;
+                       }
+                    }
+                    if( pmp->PHC[0] == PH_AQUEL && pmp->XF[k] > pmp->DSM
+                        && (pmp->XFA[0] > pmp->XwMinM && pmp->XF[0] > pmp->DSM ))
+                       GouyChapman( jb, je, k );
+                 }
+              }
+          }
+          double  LnGam = 0.;
           je =0;
           for( k=0; k<pm.FI; k++ )
           { // loop on phases
@@ -428,6 +445,9 @@ void TMulti::EqstatExpand( /*const char *key,*/ bool calcActivityModels/*, bool 
              }
           }
       }
+
+      pmp->FitVar[3] = saved_fitvar3;
+      pmp->FitVar[4] = saved_fitvar4;
 
     }
     else {  // no multi-component phases

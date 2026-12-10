@@ -1165,20 +1165,74 @@ std::vector<int> buildOldDCIndexMap(const PHASE *php, const OldPhaseDCData &old,
   if (clearAll || old.nDC <= 0 || old.SM.empty() || old.DCS.empty())
     return mapIdx;
 
-  std::unordered_map<std::string, int> oldByKey;
-  oldByKey.reserve(static_cast<size_t>(old.nDC));
+  // Match GEM-Selektor override key prefix (pstate + group + name), ignoring the 4th key field (atyp)
+  constexpr size_t kPrefixLen = DC_RKLEN - MAXSYMB;
+
+  std::unordered_map<std::string, int> oldByExact;
+  std::unordered_map<std::string, std::vector<int>> oldByPrefixSrc;
+  std::unordered_map<std::string, std::vector<int>> oldByPrefix;
+  oldByExact.reserve(static_cast<size_t>(old.nDC));
+  oldByPrefixSrc.reserve(static_cast<size_t>(old.nDC));
+  oldByPrefix.reserve(static_cast<size_t>(old.nDC));
+
   for (int i = 0; i < old.nDC; ++i) {
-    std::string k(&old.SM[static_cast<size_t>(i) * DC_RKLEN], DC_RKLEN - 1);
-    k.push_back(old.DCS[static_cast<size_t>(i)]);
-    oldByKey.emplace(std::move(k), i);
+    const char *base = &old.SM[static_cast<size_t>(i) * DC_RKLEN];
+    const char src = old.DCS[static_cast<size_t>(i)];
+
+    std::string exactKey(base, DC_RKLEN - 1);
+    exactKey.push_back(src);
+    oldByExact.emplace(std::move(exactKey), i);
+
+    std::string prefKey(base, kPrefixLen);
+    std::string prefSrcKey = prefKey;
+    prefSrcKey.push_back(src);
+    oldByPrefixSrc[std::move(prefSrcKey)].push_back(i);
+    oldByPrefix[std::move(prefKey)].push_back(i);
   }
+
+  std::vector<bool> oldUsed(static_cast<size_t>(old.nDC), false);
+  auto takeFirstUnused = [&](const std::unordered_map<std::string, std::vector<int>> &tbl,
+                             const std::string &key) -> int {
+    auto it = tbl.find(key);
+    if (it == tbl.end())
+      return -1;
+    for (int idx : it->second) {
+      if (!oldUsed[static_cast<size_t>(idx)]) {
+        oldUsed[static_cast<size_t>(idx)] = true;
+        return idx;
+      }
+    }
+    return -1;
+  };
+
+  // Pass 1: exact 4-field key + source match
   for (int j = 0; j < php->nDC; ++j) {
-    std::string k(php->SM[j], DC_RKLEN - 1);
-    k.push_back(php->SM[j][DC_RKLEN - 1]); // holds 'd' or 'r' before LoadDCC()
-    auto it = oldByKey.find(k);
-    if (it != oldByKey.end())
+    std::string exactKey(php->SM[j], DC_RKLEN - 1);
+    exactKey.push_back(php->SM[j][DC_RKLEN - 1]); // holds 'd' or 'r' before LoadDCC()
+    auto it = oldByExact.find(exactKey);
+    if (it != oldByExact.end() && !oldUsed[static_cast<size_t>(it->second)]) {
+      oldUsed[static_cast<size_t>(it->second)] = true;
       mapIdx[static_cast<size_t>(j)] = it->second;
+    }
   }
+
+  // Pass 2: 3-field override match with same source ('d'/'r')
+  for (int j = 0; j < php->nDC; ++j) {
+    if (mapIdx[static_cast<size_t>(j)] >= 0)
+      continue;
+    std::string prefSrcKey(php->SM[j], kPrefixLen);
+    prefSrcKey.push_back(php->SM[j][DC_RKLEN - 1]);
+    mapIdx[static_cast<size_t>(j)] = takeFirstUnused(oldByPrefixSrc, prefSrcKey);
+  }
+
+  // Pass 3: 3-field cross-source override match (ReacDC <-> DComp)
+  for (int j = 0; j < php->nDC; ++j) {
+    if (mapIdx[static_cast<size_t>(j)] >= 0)
+      continue;
+    std::string prefKey(php->SM[j], kPrefixLen);
+    mapIdx[static_cast<size_t>(j)] = takeFirstUnused(oldByPrefix, prefKey);
+  }
+
   return mapIdx;
 }
 
