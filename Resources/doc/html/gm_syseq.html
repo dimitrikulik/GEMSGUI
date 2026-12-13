@@ -550,38 +550,51 @@ uncertainties of bulk composition vector b elements, in BCun_ units</dt>
   <dd> Vector of lower restrictions to phases X_a at eqstate (reserved)</dd>
   <dd> &nbsp;</dd>
   <dt> <a name="tSATC__0"></a>tSATC_[0]</dt>
-  <dd> Classifier of methods of SAT calculations { C N S I }</dd>
+  <dd> Allocation of surface species to surface type (domain) { 0 1 2 3 }</dd>
   <dd> &nbsp;</dd>
   <dt> <a name="tSATC__1"></a>tSATC_[1]</dt>
-  <dd> Allocation of surface DC to carrier (end-members) { V [digit]}</dd>
+  <dd> Individual SACT method code for surface species { L C M Q 1 2 3 4 F R P f B W N I }</dd>
   <dd> &nbsp;</dd>
-  <dt> <a name="tMaSd"></a>tMaSd</dt>
-  <dd> SAT: Maximum reacted surface DC density for surtypes, 1/nm2</dd>
+  <dt> <a name="tSATC__2"></a>tSATC_[2]</dt>
+  <dd> Allocation of surface species to sorbent or its end-members { I V 0 1 2 3 4 5 }</dd>
+  <dd> &nbsp;</dd>
+  <dt> <a name="tSATC__3"></a>tSATC_[3]</dt>
+  <dd> Units in which surface density is given in <tt>tMaSd</tt> { n } ({ m M g } reserved)</dd>
+  <dd> &nbsp;</dd>
+  <dt> <a name="tMaSd"></a><a name="tMaSd_0"></a><a name="tMaSd_1"></a><a name="tMaSd_2"></a><a name="tMaSd_3"></a>tMaSd</dt>
+  <dd> Parameters for surface activity correction terms <tt>[Lads][4]</tt>:
+  [0] complete coverage density (1/nm2); [1] SACT isotherm param 1; [2] SACT isotherm param 2; [3] SACT isotherm param 3.</dd>
+  <dd> &nbsp;</dd>
+  <dt> <a name="tMcdC"></a><a name="tMcdC_0"></a><a name="tMcdC_1"></a><a name="tMcdC_2"></a><a name="tMcdC_3"></a>tMcdC</dt>
+  <dd> Charge distribution of surface species DC on EIL planes <tt>[Lads][4]</tt>:
+  [0] A (0) plane; [1] B (1) plane; [2] C (2) plane; [3] EIL charge balance.</dd>
   <dd> &nbsp;</dd>
   <dt> <a name="tSCMT"></a>tSCMT</dt>
-  <dd> Classifier of EDL models for surface types { C T D M E X I S N }</dd>
+  <dd> Classifier of EIL models (<tt>[0]</tt>: { 4 3 T S D C E U N }) and domain SACT codes (<tt>[1]</tt>: { L C M Q 1 2 3 4 F R P f B W I }) for surface types <tt>[FIa][MNST=4][2]</tt></dd>
   <dd> &nbsp;</dd>
   <dt> <a name="tNfsp"></a>tNfsp</dt>
-  <dd> Fraction of surface types relative to carrier components</dd>
+  <dd> Surface site type parameters <tt>[FIa][NSURFSITES=8][NFSIT=4]</tt>: density (1/nm2), capacity (mol/kg), surface type index (0..3), reserved</dd>
   <dd> &nbsp;</dd>
   <dt> <a name="tMaSdt"></a>tMaSdt</dt>
-  <dd> SAT: Maximum reacted site density for surface types, 1/nm2</dd>
+  <dd> Surface type area fraction and Tournassat charge spillover parameters <tt>[FIa][MNST=4][NMSDT=4]</tt></dd>
   <dd> &nbsp;</dd>
   <dt> <a name="tXcapA"></a>tXcapA</dt>
-  <dd> Inner-layer capacitance density (TLM,CCM) for surface types, F/m2</dd>
+  <dd> Inner-layer capacitance density C1 (TLM, 3LM, 4LM, BSM, CCM) for surface types, F/m2</dd>
   <dd> &nbsp;</dd>
   <dt> <a name="tXcapB"></a>tXcapB</dt>
-  <dd> Outer-layer capacitance sensity (TLM) for surface types, F/m2</dd>
+  <dd> Outer-layer capacitance density C2 (TLM, 3LM, 4LM) for surface types, F/m2</dd>
+  <dd> &nbsp;</dd>
+  <dt> <a name="tXcapC"></a>tXcapC</dt>
+  <dd> Outer-layer capacitance density C3 (4LM) for surface types, F/m2</dd>
   <dd> &nbsp;</dd>
   <dt> <a name="tXcapF"></a>tXcapF</dt>
-  <dd> Factor of discretnes IDL 0 &lt; 1 - in PHASE</dd>
+  <dd> Location factor <tt>f_zeta</tt> of the slip plane for zeta potential (fraction of Debye length)</dd>
   <dd> &nbsp;</dd>
   <dt> <a name="tXfIEC"></a>tXfIEC</dt>
-  <dd> Constant-charge surface density or IEC, mkeq/g</dd>
+  <dd> Constant-charge surface density (1/nm2) and IEC (eq/kg) <tt>[FIa][MNST=4][2]</tt></dd>
   <dd> &nbsp;</dd>
   <dt> <a name="tXlam"></a>tXlam</dt>
-  <dd> EDL discretness parameter for surface types, &gt;0, &lt;1,
-reserved</dd>
+  <dd> EDL discreteness parameter for surface types, &gt;0, &lt;1 (reserved)</dd>
   <dd> &nbsp;</dd>
   <dt> <a name="St_int"></a>St_int</dt>
   <dd> internal</dd>

@@ -153,7 +153,7 @@ void TSyst::ods_link(int /*q*/) {
   // [mu.Fia][NSURFSITES=8][NFSIT=4]
   aObj[o_synfsp]->SetPtr(sy.Nfsp);
   aObj[o_synfsp]->SetDim(mup->Fia, NSURFSITES * NFSIT);
-  // SCM Modernization: Group 1 Surface types / patches
+  // SCM Modernization: Group 1 Surface types / domains
   // [mu.Fia][MNST=4][NMSDT=4]
   aObj[o_symasdt]->SetPtr(sy.MASDT);
   aObj[o_symasdt]->SetDim(mup->Fia, MNST * NMSDT);
@@ -229,20 +229,20 @@ void TSyst::dyn_set(int /*q*/) {
   sy.XEpsC = (double (*)[2])aObj[o_syxeps]->GetPtr();
   sy.Nfsp =
       (float (*)[NSURFSITES][NFSIT])aObj[o_synfsp]
-          ->GetPtr(); // SCM Modernization: [mu.Fis][NSURFSITES=8][NFSIT=4]
+          ->GetPtr(); // SCM Modernization: [mu.Fia][NSURFSITES=8][NFSIT=4]
   sy.MASDT = (float (*)[MNST][NMSDT])aObj[o_symasdt]
-                 ->GetPtr(); // SCM Modernization: [mu.Fis][MNST=6][NMSDT=4]
+                 ->GetPtr(); // SCM Modernization: [mu.Fia][MNST=4][NMSDT=4]
   sy.XcapA = (float (*)[MNST])aObj[o_syxcapa]
-                 ->GetPtr(); // SCM Modernization: [mu.Fis][MNST=6]
+                 ->GetPtr(); // SCM Modernization: [mu.Fia][MNST=4]
   sy.XcapB = (float (*)[MNST])aObj[o_syxcapb]->GetPtr();
   sy.XcapC =
       (float (*)[MNST])aObj[o_syxcapc]->GetPtr(); // C3 4LM capacitance density
   sy.XcapZ =
       (float (*)[MNST])aObj[o_syxcapf]->GetPtr(); // f_zeta slip plane parameter
   sy.XfIEC = (float (*)[MNST][NCIEC])aObj[o_syxfiec]
-                 ->GetPtr(); // SCM Modernization: [mu.Fis][MNST=6][NCIEC=2]
+                 ->GetPtr(); // SCM Modernization: [mu.Fia][MNST=4][NCIEC=2]
   sy.SCMC = (char (*)[MNST][NSCMC])aObj[o_syscmt]
-                ->GetPtr(); // SCM Modernization: [mu.Fis][MNST=6][NSCMC=2]
+                ->GetPtr(); // SCM Modernization: [mu.Fia][MNST=4][NSCMC=2]
   sy.Xlam = (float (*)[MNST])aObj[o_syxlam]->GetPtr();
 
   sy.Guns = (double *)aObj[o_syguns]->GetPtr();
@@ -290,20 +290,20 @@ void TSyst::dyn_kill(int /*q*/) {
   sy.Xr0h0 = (double (*)[2])aObj[o_syxr0h0]->Free();
   sy.XEpsC = (double (*)[2])aObj[o_syxeps]->Free();
   sy.Nfsp = (float (*)[NSURFSITES][NFSIT])aObj[o_synfsp]
-                ->Free(); // SCM Modernization: [mu.Fis][NSURFSITES=8][NFSIT=4]
+                ->Free(); // SCM Modernization: [mu.Fia][NSURFSITES=8][NFSIT=4]
   sy.MASDT = (float (*)[MNST][NMSDT])aObj[o_symasdt]
-                 ->Free(); // SCM Modernization: [mu.Fis][MNST=6][NMSDT=4]
+                 ->Free(); // SCM Modernization: [mu.Fia][MNST=4][NMSDT=4]
   sy.XcapA = (float (*)[MNST])aObj[o_syxcapa]
-                 ->Free(); // SCM Modernization: [mu.Fis][MNST=6]
+                 ->Free(); // SCM Modernization: [mu.Fia][MNST=4]
   sy.XcapB = (float (*)[MNST])aObj[o_syxcapb]->Free();
   sy.XcapC =
       (float (*)[MNST])aObj[o_syxcapc]->Free(); // C3 4LM capacitance density
   sy.XcapZ =
       (float (*)[MNST])aObj[o_syxcapf]->Free(); // f_zeta slip plane parameter
   sy.XfIEC = (float (*)[MNST][NCIEC])aObj[o_syxfiec]
-                 ->Free(); // SCM Modernization: [mu.Fis][MNST=6][NCIEC=2]
+                 ->Free(); // SCM Modernization: [mu.Fia][MNST=4][NCIEC=2]
   sy.SCMC = (char (*)[MNST][NSCMC])aObj[o_syscmt]
-                ->Free(); // SCM Modernization: [mu.Fis][MNST=6][NSCMC=2]
+                ->Free(); // SCM Modernization: [mu.Fia][MNST=4][NSCMC=2]
   sy.Xlam = (float (*)[MNST])aObj[o_syxlam]->Free();
 
   sy.Guns = (double *)aObj[o_syguns]->Free();
@@ -891,21 +891,21 @@ void TSyst::setDefData() {
       for (i = 0; i < NSURFSITES; i++) {
         for (j = 0; j < NFSIT; j++)
           sy.Nfsp[k][i][j] =
-              FLOAT_EMPTY; // SCM Modernization: [mu.Fis][NSURFSITES=8][NFSIT=4]
+              FLOAT_EMPTY; // SCM Modernization: [mu.Fia][NSURFSITES=8][NFSIT=4]
       }
       for (i = 0; i < MNST; i++) {
         for (j = 0; j < NSCMC; j++)
           sy.SCMC[k][i][j] =
-              A_EMPTY; // SCM Modernization: [mu.Fis][MNST=6][NSCMC=2]
+              A_EMPTY; // SCM Modernization: [mu.Fia][MNST=4][NSCMC=2]
         if (sy.PMaSdt != S_OFF && sy.MASDT) {
           for (j = 0; j < NMSDT; j++)
             sy.MASDT[k][i][j] =
-                FLOAT_EMPTY; // SCM Modernization: [mu.Fis][MNST=6][NMSDT=4]
+                FLOAT_EMPTY; // SCM Modernization: [mu.Fia][MNST=4][NMSDT=4]
         }
         if (sy.PXfIEC != S_OFF && sy.XfIEC) {
           for (j = 0; j < NCIEC; j++)
             sy.XfIEC[k][i][j] =
-                FLOAT_EMPTY; // SCM Modernization: [mu.Fis][MNST=6][NCIEC=2]
+                FLOAT_EMPTY; // SCM Modernization: [mu.Fia][MNST=4][NCIEC=2]
         }
         if (sy.PXlam != S_OFF && sy.Xlam)
           sy.Xlam[k][i] = FLOAT_EMPTY;
@@ -1065,35 +1065,35 @@ void TSyst::sorption_data_load(TPhase *aPH, int kph) {
   if (k < 0 || k >= mup->Fia)
     return;
 
-  // SCM Modernization: Tier 1: Surface types / patches (MNST=6) SCMC_EILM_CODE
+  // SCM Modernization: Tier 1: Surface types / domains (MNST=4) SCMC_EILM_CODE
   // = 0, SCMC_SACT_CODE = 1,
   for (ist = 0; ist < MNST; ist++) {
     if (ist < aPH->php->NsuT) {
       if (sy.PNfsp != S_OFF) {
         if (sy.SCMC && aPH->php->SCMC) {
           // SCM Modernization: SCMC[MNST][NSCMC=2] ->
-          // SCMC[mu.Fis][MNST][NSCMC=2]
+          // SCMC[mu.Fia][MNST][NSCMC=2]
           sy.SCMC[k][ist][SCMC_EILM_CODE] =
               aPH->php->SCMC[ist][SCMC_EILM_CODE]; // EIL model code
           sy.SCMC[k][ist][SCMC_SACT_CODE] =
-              aPH->php->SCMC[ist][SCMC_SACT_CODE]; // Patch SACT code
+              aPH->php->SCMC[ist][SCMC_SACT_CODE]; // Domain SACT code
         }
         if (sy.MASDT && aPH->php->MASDT) {
           // SCM Modernization: MASDT[MNST][NMSDT=4] ->
-          // MASDT[mu.Fis][MNST][NMSDT=4]
+          // MASDT[mu.Fia][MNST][NMSDT=4]
           for (int c = 0; c < NMSDT; c++)
             sy.MASDT[k][ist][c] = aPH->php->MASDT[ist][c];
         }
       }
 
-      // SCM Modernization: XfIEC[MNST][NCIEC=2] -> XfIEC[mu.Fis][MNST][NCIEC=2]
+      // SCM Modernization: XfIEC[MNST][NCIEC=2] -> XfIEC[mu.Fia][MNST][NCIEC=2]
       if (sy.PXfIEC != S_OFF && sy.XfIEC && aPH->php->XfIEC) {
         for (int c = 0; c < NCIEC; c++)
           sy.XfIEC[k][ist][c] = aPH->php->XfIEC[ist][c];
       }
 
       // SCM Modernization: Connections from CapT[MNST][NCAZP=4] to separate 2D
-      // arrays XcapA..Z[mu.Fis][MNST]
+      // arrays XcapA..Z[mu.Fia][MNST]
       if (aPH->php->CapT) {
         if (sy.PXcapA != S_OFF && sy.XcapA)
           sy.XcapA[k][ist] =
@@ -1140,7 +1140,7 @@ void TSyst::sorption_data_load(TPhase *aPH, int kph) {
   } /* end for ist (Tier 1) */
 
   // SCM Modernization: Tier 2: Surface site types FsiT[NSURFSITES=8][NFSIT=4]
-  // -> Nfsp[mu.Fis][NSURFSITES=8][NFSIT=4]
+  // -> Nfsp[mu.Fia][NSURFSITES=8][NFSIT=4]
   if (sy.PNfsp != S_OFF && sy.Nfsp) {
     for (isi = 0; isi < NSURFSITES; isi++) {
       if (isi < aPH->php->nSiT && aPH->php->FsiT) {
@@ -1363,7 +1363,7 @@ void TSyst::unpackData() {
         continue;
       }
 
-      // SCM Modernization: Tier 1 surface types / patches (MNST=4)
+      // SCM Modernization: Tier 1 surface types / domains (MNST=4)
       for (j = 0; j < MNST; j++) {
         if (sy.PNfsp != S_OFF) {
           if (sy.SCMC && STat->ssp->SCMC) {
@@ -1788,7 +1788,7 @@ void TSyst::packData() {
       ErrorIf(i5 >= sy.Fia, GetName(), "sy.Fia Invalid count");
       STat->ssp->pha[i5] = i;
       int ka = i - (mup->Fis - mup->Fia);
-      // SCM Modernization: Tier 1 surface types / patches (MNST=4)
+      // SCM Modernization: Tier 1 surface types / domains (MNST=4)
       for (j = 0; j < MNST; j++) {
         if (sy.PNfsp != S_OFF) {
           if (STat->ssp->SCMC) {
@@ -2025,7 +2025,7 @@ void TSyst::packData(TCIntArray PHon, TCIntArray PHoff, TCIntArray DCon,
       ErrorIf(i5 >= sy.Fia, GetName(), "sy.Fia Invalid count");
       STat->ssp->pha[i5] = (short)PHon[i];
       int ka = i - (mup->Fis - mup->Fia);
-      // SCM Modernization: Tier 1 surface types / patches (MNST=4)
+      // SCM Modernization: Tier 1 surface types / domains (MNST=4)
       for (j = 0; j < MNST; j++) {
         if (sy.PNfsp != S_OFF) {
           if (STat->ssp->SCMC) {

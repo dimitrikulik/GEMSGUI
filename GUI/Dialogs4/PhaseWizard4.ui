@@ -1193,15 +1193,51 @@
                     <item>
                       <widget class="QLabel" name="label_26">
                         <property name="text">
-                          <string>Select a type of uptake or transformation model (reserved, default 'N'):</string>
+                          <string>Select effective valency (z_eff) / Grahame mode (sorption) or uptake model (non-sorption, default 'N'):</string>
+                        </property>
+                        <property name="toolTip">
+                          <string>Sets TPhase::kin_t[1] (sMod[k][7]). For sorption phases: N/4 = 4th-moment RMS z_eff, 3 = cubic I-weighted, 2 = charge-weighted, 1 = symmetric 1:1, C = counterion-selective, G = exact multi-ion Grahame solver.</string>
                         </property>
                       </widget>
                     </item>
                     <item>
                       <widget class="QComboBox" name="kin_t1">
+                        <property name="toolTip">
+                          <string>W-17 selector stored in kin_t[1] / pm.sMod[k][7] for diffuse-layer z_eff or multi-ion Grahame solver (default 'N')</string>
+                        </property>
                         <item>
                           <property name="text">
-                            <string>N</string>
+                            <string>N : Default (4th-moment RMS z_eff^(4))</string>
+                          </property>
+                        </item>
+                        <item>
+                          <property name="text">
+                            <string>4 : Quartic RMS z_eff = sqrt(sum(m*z^4)/(2*I))</string>
+                          </property>
+                        </item>
+                        <item>
+                          <property name="text">
+                            <string>3 : Cubic I-weighted z_eff = sum(m*|z|^3)/(2*I)</string>
+                          </property>
+                        </item>
+                        <item>
+                          <property name="text">
+                            <string>2 : Charge-weighted z_eff = (2*I)/sum(m*|z|)</string>
+                          </property>
+                        </item>
+                        <item>
+                          <property name="text">
+                            <string>1 : Fixed symmetric 1:1 baseline (z_eff = 1)</string>
+                          </property>
+                        </item>
+                        <item>
+                          <property name="text">
+                            <string>C : Counterion-selective z_eff^(ct)</string>
+                          </property>
+                        </item>
+                        <item>
+                          <property name="text">
+                            <string>G : Exact multi-ion asymmetric Grahame solver</string>
                           </property>
                         </item>
                       </widget>
@@ -1238,7 +1274,7 @@
                     <item row="1" column="1">
                       <widget class="QLabel" name="label_16">
                         <property name="text">
-                          <string>Actual number of EIL model parameters { 0 1 2 3 } </string>
+                          <string>Actual number of EIL model parameters { 0 1 2 3 4 } </string>
                         </property>
                       </widget>
                     </item>
@@ -1258,7 +1294,7 @@
                     <item row="3" column="1">
                       <widget class="QLabel" name="label_22">
                         <property name="text">
-                          <string>Actual number of surface site types { 0 1 2 3 ... 7 }</string>
+                          <string>Actual number of surface site types { 0 1 2 3 ... 8 }</string>
                         </property>
                       </widget>
                     </item>
@@ -1333,17 +1369,17 @@
                           </size>
                         </property>
                         <property name="maximum">
-                          <number>6</number>
+                          <number>4</number>
                         </property>
                         <property name="value">
-                          <number>6</number>
+                          <number>4</number>
                         </property>
                       </widget>
                     </item>
                     <item row="1" column="1" colspan="2">
                       <widget class="QLabel" name="textLabel3">
                         <property name="text">
-                          <string>Actual number of surface types | patches (limited at 4) to allocate surface sites and complexes</string>
+                          <string>Actual number of surface types | domains (limited at 4) to allocate surface sites and complexes</string>
                         </property>
                         <property name="wordWrap">
                           <bool>false</bool>

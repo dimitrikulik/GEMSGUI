@@ -102,9 +102,9 @@ enum std_object {
 const int MAXPARAMKEY = 24, MNST = 4, DMCDC = 4, DNFCN = 4, MNCAS = 4,
           NNCAZP = 4, NNMSDT = 4, NSURFSITE = 8, NSCMC = 2, NFSIT = 4,
           NCIEC = 2;
-// New: Column index in SCMC array (rows for surface types/patches)
+// New: Column index in SCMC array (rows for surface types/domains)
 const int SCMC_EILM_CODE = 0, SCMC_SACT_CODE = 1,
-          // New: Column index in MSDT array (rows for surface types/patches)
+          // New: Column index in MSDT array (rows for surface types/domains)
     MSDT_FSUTSA = 0, MSDT_TCE_PA1 = 1, MSDT_TCE_PA2 = 2, MSDT_TCE_PA3 = 3,
           CAPT_A_CAPD = 0, CAPT_B_CAPD = 1, CAPT_C_CAPD = 2, CAPT_F_ZETA = 3,
           // New: column index in FsiT array (rows for site types)

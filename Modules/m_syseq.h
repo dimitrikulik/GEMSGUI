@@ -158,11 +158,11 @@ typedef struct {         /* Packed system state description */
                         /// | Index of surface type owning this site type
                         /// | Reserved input property of this site type
 
-  /* SCM Modernization: Group 1 Phase parameters [sy.Fia][MNST=6] */
+  /* SCM Modernization: Group 1 Phase parameters [sy.Fia][MNST=4] */
   char (*SCMC)[MNST][NSCMC];   // SCM Modernization: Classifier of EIL models &
-                               // patch SACT codes [sy.Fia][MNST=6][NSCMC=2]
-  float (*MASDT)[MNST][NMSDT]; // SCM Modernization: Area fraction and patch
-                               // isotherm parameters [sy.Fia][MNST=6][NMSDT=4]
+                               // domain SACT codes [sy.Fia][MNST=4][NSCMC=2]
+  float (*MASDT)[MNST][NMSDT]; // SCM Modernization: Area fraction and domain
+                               // isotherm parameters [sy.Fia][MNST=4][NMSDT=4]
   // EIL capacitance densities and slip plane parameter (split per column
   // transpose from CapT[NsuT][NCAZP=4])
   float (
@@ -176,9 +176,9 @@ typedef struct {         /* Packed system state description */
                         // potential (fraction of Debye length) [sy.Fia][MNST]
   float (
       *XfIEC)[MNST][NCIEC]; // SCM Modernization: Permanent charge density
-                            // (1/nm2) and IEC (eq/kg) [sy.Fia][MNST=6][NCIEC=2]
+                            // (1/nm2) and IEC (eq/kg) [sy.Fia][MNST=4][NCIEC=2]
   float (
-      *Xlam)[MNST]; // Factor of discretnes IDL 0 < 1 - in PHASE [sy.Fia][6] */
+      *Xlam)[MNST]; // Factor of discretnes IDL 0 < 1 - in PHASE [sy.Fia][MNST] */
 
 #define MaSdj MASDJ
 #define McdC mCDc

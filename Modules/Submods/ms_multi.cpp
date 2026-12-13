@@ -166,7 +166,7 @@ void TMulti::ods_link(int) {
   // SCM Modernization: Group 2 Surface site types [FIa][NSURFSITES=8][NFSIT=4]
   aObj[o_wi_nfsp]->SetPtr(pm.Nfsp);
   aObj[o_wi_nfsp]->SetDim(pm.FIa, NSURFSITES * NFSIT);
-  // SCM Modernization: Group 1 Surface types / patches [FIa][MNST=4][NMSDT=4]
+  // SCM Modernization: Group 1 Surface types / domains [FIa][MNST=4][NMSDT=4]
   aObj[o_wi_masdt]->SetPtr(pm.MASDT);
   aObj[o_wi_masdt]->SetDim(pm.FIa, MNST * NMSDT);
   //    aObj[ o_wi_misdt]->SetPtr( pm.MISDT );
@@ -255,7 +255,7 @@ void TMulti::ods_link(int) {
 
   // part 3
   aObj[o_w_xfts]->SetPtr(pm.XFTS);
-  aObj[o_w_xfts]->SetDim(NSURFSITES, MNST);
+  aObj[o_w_xfts]->SetDim(pm.FIa, MNST); // W-12: [FIa][MNST=4]
   // SCM Modernization: Group 3 Surface species parameters [Lads][DNFCN=4]
   aObj[o_wo_masdj]->SetPtr(pm.MASDJ);
   aObj[o_wo_masdj]->SetDim(pm.Lads, DNFCN);
@@ -628,7 +628,7 @@ void TMulti::dyn_set(int /*q*/) {
   pm.DCC3 = (char *)aObj[o_wi_dcc3]->GetPtr();
   pm.PHC = (char *)aObj[o_wi_phc]->GetPtr();
   pm.SCMC = (char (*)[MNST][NSCMC])aObj[o_wi_scm]
-                ->GetPtr(); // SCM Modernization: [FIs][MNST=6][NSCMC=2]
+                ->GetPtr(); // SCM Modernization: [FIa][MNST=4][NSCMC=2]
   pm.SATT = (char *)aObj[o_wi_satt]->GetPtr();
   pm.DCCW = (char *)aObj[o_wi_dccw]->GetPtr();
   // 11/02/2009
@@ -836,7 +836,7 @@ void TMulti::dyn_kill(int /*q*/) {
   pm.DCC3 = (char *)aObj[o_wi_dcc3]->Free();
   pm.PHC = (char *)aObj[o_wi_phc]->Free();
   pm.SCMC = (char (*)[MNST][NSCMC])aObj[o_wi_scm]
-                ->Free(); // SCM Modernization: [FIs][MNST=6][NSCMC=2]
+                ->Free(); // SCM Modernization: [FIa][MNST=4][NSCMC=2]
   pm.SATT = (char *)aObj[o_wi_satt]->Free();
   pm.DCCW = (char *)aObj[o_wi_dccw]->Free();
   // 11/02/2009
@@ -1072,13 +1072,13 @@ void TMulti::dyn_new(int /*q*/) {
 
   if (pm.Lads > 0 && pm.FIa > 0) { // ADSORPTION AND ION EXCHANGE
     pm.SCMC = (char (*)[MNST][NSCMC])aObj[o_wi_scm]->Alloc(
-        pm.FIa, MNST * NSCMC, A_); // SCM Modernization: [FIs][MNST=6][NSCMC=2]
+        pm.FIa, MNST * NSCMC, A_); // SCM Modernization: [FIa][MNST=4][NSCMC=2]
     //   fillValue( pm.SCM, SC_NOT_USED, pm.FIs*pm.FIat );
     pm.Nfsp = (double (*)[NSURFSITES][NFSIT])aObj[o_wi_nfsp]->Alloc(
         pm.FIa, NSURFSITES * NFSIT,
         D_); // SCM Modernization: [FIa][NSURFSITES=8][NFSIT=4]
     pm.MASDT = (double (*)[MNST][NMSDT])aObj[o_wi_masdt]->Alloc(
-        pm.FIa, MNST * NMSDT, D_); // SCM Modernization: [FIs][MNST=6][NMSDT=4]
+        pm.FIa, MNST * NMSDT, D_); // SCM Modernization: [FIa][MNST=4][NMSDT=4]
     pm.XcapA = (double (*)[MNST])aObj[o_w_xcapa]->Alloc(pm.FIa, MNST, D_);
     pm.XcapB = (double (*)[MNST])aObj[o_w_xcapb]->Alloc(pm.FIa, MNST, D_);
     pm.XcapC = (double (*)[MNST])aObj[o_w_xcapc]->Alloc(pm.FIa, MNST, D_);
@@ -1096,7 +1096,7 @@ void TMulti::dyn_new(int /*q*/) {
     pm.XpsiZ = (double (*)[MNST])aObj[o_wo_psiz]->Alloc(pm.FIa, MNST, D_);
     pm.XlamA = (double (*)[MNST])aObj[o_wi_xlama]->Alloc(pm.FIa, MNST, D_);
     pm.XfIEC = (double (*)[MNST][NCIEC])aObj[o_wi_xetaf]->Alloc(
-        pm.FIa, MNST * NCIEC, D_); // SCM Modernization: [FIs][MNST=6][NCIEC=2]
+        pm.FIa, MNST * NCIEC, D_); // SCM Modernization: [FIa][MNST=4][NCIEC=2]
     pm.XetaA = (double (*)[MNST])aObj[o_w_xetaa]->Alloc(pm.FIa, MNST, D_);
     pm.XetaB = (double (*)[MNST])aObj[o_w_xetab]->Alloc(pm.FIa, MNST, D_);
     pm.XetaC = (double (*)[MNST])aObj[o_w_xetac]->Alloc(pm.FIa, MNST, D_);
@@ -1108,7 +1108,7 @@ void TMulti::dyn_new(int /*q*/) {
     pm.MASDJ = (double (*)[DNFCN])aObj[o_wo_masdj]->Alloc(
         pm.Lads, DNFCN, D_); // SCM Modernization: DNFCN=4
     //        pm.MASDJ = (double *)aObj[ o_wo_masdj]->Alloc( pm.Ls, 1, D_ );
-    pm.XFTS = (double (*)[MNST])aObj[o_w_xfts]->Alloc(NSURFSITES, MNST, D_);
+    pm.XFTS = (double (*)[MNST])aObj[o_w_xfts]->Alloc(pm.FIa, MNST, D_); // W-12: [FIa][MNST=4]
     pm.D = (double (*)[MNST])aObj[o_w_d]->Alloc(NSURFSITES, MNST, D_);
     pm.lnSAC = (double (*)[4])aObj[o_wo_lnsat]->Alloc(pm.Lads, 4, D_);
     pm.SM3 = (char (*)[MAXDCNAME])aObj[o_wd_sm3]->Alloc(pm.Lads, 1, MAXDCNAME);
@@ -1116,11 +1116,11 @@ void TMulti::dyn_new(int /*q*/) {
   } else {
     pm.SATX = (long int (*)[MNCAS])aObj[o_wi_satndx]->Free();
     pm.SCMC = (char (*)[MNST][NSCMC])aObj[o_wi_scm]
-                  ->Free(); // SCM Modernization: [FIs][MNST=6][NSCMC=2]
+                  ->Free(); // SCM Modernization: [FIa][MNST=4][NSCMC=2]
     pm.Nfsp = (double (*)[NSURFSITES][NFSIT])aObj[o_wi_nfsp]
-                  ->Free(); // SCM Modernization: [FIs][NSURFSITES=8][NFSIT=4]
+                  ->Free(); // SCM Modernization: [FIa][NSURFSITES=8][NFSIT=4]
     pm.MASDT = (double (*)[MNST][NMSDT])aObj[o_wi_masdt]
-                   ->Free(); // SCM Modernization: [FIs][MNST=6][NMSDT=4]
+                   ->Free(); // SCM Modernization: [FIa][MNST=4][NMSDT=4]
     pm.XcapA = (double (*)[MNST])aObj[o_w_xcapa]->Free();
     pm.XcapB = (double (*)[MNST])aObj[o_w_xcapb]->Free();
     pm.XcapC = (double (*)[MNST])aObj[o_w_xcapc]->Free();
@@ -1138,7 +1138,7 @@ void TMulti::dyn_new(int /*q*/) {
     pm.XpsiZ = (double (*)[MNST])aObj[o_wo_psiz]->Free();
     pm.XlamA = (double (*)[MNST])aObj[o_wi_xlama]->Free();
     pm.XfIEC = (double (*)[MNST][NCIEC])aObj[o_wi_xetaf]
-                   ->Free(); // SCM Modernization: [FIs][MNST=6][NCIEC=2]
+                   ->Free(); // SCM Modernization: [FIa][MNST=4][NCIEC=2]
     pm.XFTS = (double (*)[MNST])aObj[o_w_xfts]->Free();
     pm.XetaA = (double (*)[MNST])aObj[o_w_xetaa]->Free();
     pm.XetaB = (double (*)[MNST])aObj[o_w_xetab]->Free();

@@ -630,17 +630,17 @@ void TSysEq::newSizeifChange() {
     if (ssp->pha[i] >= 0)                  // no delete num
     {
       ssp->pha[j] = ssp->pha[i];
-      // SCM Modernization: Tier 1 surface types / patches (MNST=6)
+      // SCM Modernization: Tier 1 surface types / domains (MNST=4)
       for (k = 0; k < MNST; k++) {
         if (ssp->SCMC) {
           for (int c = 0; c < NSCMC; c++)
             ssp->SCMC[j][k][c] =  ssp->SCMC[i][k][c]; 
-                         // SCM Modernization: [sy.Fia][MNST=6][NSCMC=2]
+                         // SCM Modernization: [sy.Fia][MNST=4][NSCMC=2]
         }
         if (ssp->MASDT) {
           for (int c = 0; c < NMSDT; c++)
             ssp->MASDT[j][k][c] =  ssp->MASDT[i][k][c]; 
-           // SCM Modernization: [sy.Fia][MNST=6][NMSDT=4]
+           // SCM Modernization: [sy.Fia][MNST=4][NMSDT=4]
         }
         if (ssp->XcapA)
           ssp->XcapA[j][k] = ssp->XcapA[i][k];
@@ -654,7 +654,7 @@ void TSysEq::newSizeifChange() {
           for (int c = 0; c < NCIEC; c++)
             ssp->XfIEC[j][k][c] =
                 ssp->XfIEC[i][k][c]; 
-                // SCM Modernization: [sy.Fia][MNST=6][NCIEC=2]
+                // SCM Modernization: [sy.Fia][MNST=4][NCIEC=2]
         }
         if (ssp->Xlam)
           ssp->Xlam[j][k] = ssp->Xlam[i][k];

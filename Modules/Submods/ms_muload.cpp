@@ -520,12 +520,16 @@ void TMulti::SolModLoad() {
       aObj[o_nas]->SetDim(pmp->L1[k], pmp->N);
       aObj[o_nxa]->SetPtr(pmp->XF + k);
       aObj[o_nxaa]->SetPtr(pmp->XFA + k);
-      if (pmp->FIat > 0 && pmp->FIa > 0 && pmp->XFTS && pmp->XfIEC) {
-        aObj[o_nxast]->SetPtr(pmp->XFTS[k]);
-        aObj[o_nxcec]->SetPtr(pmp->XfIEC[k][1]);
-      } else {
-        aObj[o_nxast]->SetPtr(nullptr);
-        aObj[o_nxcec]->SetPtr(nullptr);
+      {
+        long int ka = k - (pmp->FIs - pmp->FIa);
+        if (pmp->FIat > 0 && pmp->FIa > 0 && ka >= 0 && ka < pmp->FIa &&
+            pmp->XFTS && pmp->XfIEC) {
+          aObj[o_nxast]->SetPtr(pmp->XFTS[ka]);
+          aObj[o_nxcec]->SetPtr(pmp->XfIEC[ka][1]);
+        } else {
+          aObj[o_nxast]->SetPtr(nullptr);
+          aObj[o_nxcec]->SetPtr(nullptr);
+        }
       }
       aObj[o_nbmol]->SetPtr(pmp->FVOL + k); // Phase volume
       aObj[o_nxx]->SetPtr(pmp->X + jb);

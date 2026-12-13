@@ -189,14 +189,14 @@ typedef struct { // SYSTEM is base to Project (local values)
                            // site types [mu.Lads][NSURFSITE=8]
 
   // SCM Modernization: Group 2 Surface site types
-  // [mu.Fis][NSURFSITES=8][NFSIT=4]
+  // [mu.Fia][NSURFSITES=8][NFSIT=4]
   float (*Nfsp)[NSURFSITES]
                [NFSIT]; // SCM Modernization: Site densities, capacities, and
-                        // surface patch index [mu.Fis][NSURFSITES=8][NFSIT=4]
+                        // surface domain index [mu.Fia][NSURFSITES=8][NFSIT=4]
 
-  // SCM Modernization: Group 1 Surface types / patches [mu.Fis][MNST=6]
-  float (*MASDT)[MNST][NMSDT]; // SCM Modernization: Area fraction and patch
-                               // isotherm parameters [mu.Fis][MNST=6][NMSDT=4]
+  // SCM Modernization: Group 1 Surface types / domains [mu.Fia][MNST=4]
+  float (*MASDT)[MNST][NMSDT]; // SCM Modernization: Area fraction and domain
+                               // isotherm parameters [mu.Fia][MNST=4][NMSDT=4]
   // EIL capacitance densities and slip plane parameter (split per column
   // transpose from Phase CapT[NsuT][NCAZP=4])
   float (*XcapA)[MNST]; // Inner-layer capacitance density C1 (TL,CC,BS,3L,4L)
@@ -209,11 +209,11 @@ typedef struct { // SYSTEM is base to Project (local values)
                         // potential (fraction of Debye length) [mu.Fis][MNST]
   float (
       *XfIEC)[MNST][NCIEC]; // SCM Modernization: Permanent charge density
-                            // (1/nm2) and IEC (eq/kg) [mu.Fis][MNST=6][NCIEC=2]
+                            // (1/nm2) and IEC (eq/kg) [mu.Fia][MNST=4][NCIEC=2]
   float (
-      *Xlam)[MNST]; // Factor of discretnes IDL 0 < 1 - in PHASE  [mu.Fis][MNST]
+      *Xlam)[MNST]; // Factor of discretnes IDL 0 < 1 - in PHASE  [mu.Fia][MNST]
   char (*SCMC)[MNST][NSCMC]; // SCM Modernization: Classifier of EIL models &
-                             // patch SACT codes [mu.Fis][MNST=6][NSCMC=2]
+                             // domain SACT codes [mu.Fia][MNST=4][NSCMC=2]
 
 #define MaSdj MASDJ
 #define McdC mCDc

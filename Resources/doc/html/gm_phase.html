@@ -1660,7 +1660,7 @@ Phase
     <blockquote>
       <p>Check if surface complexation will be considered in this (sorption)
         phase</p>
-      <p>Set the number of surface types/patches (minimum 1, maximum 6) to
+      <p>Set the number of surface types/domains (minimum 1, maximum 4) to
         allocate surface complexes </p>
       <p>Enter here the specific surface area A of the sorbent (in m<sup>2</sup>
         per gram), A&gt;0</p>
@@ -2150,8 +2150,8 @@ Phase
       modelling project to which the Phase record belongs.&nbsp;&nbsp;</p>
     <p>For a sorption phase, a table (starting with the <a href="#SCM_C"><tt>SCM_C</tt></a>
       code of surface complexation model) appears below the DC list. This table
-      has one or several rows, each corresponding to a surface patch (type). In
-      each row, relevant parameters for the surface patch and electrostatic
+      has one or several rows, each corresponding to a surface domain (type). In
+      each row, relevant parameters for the surface domain and electrostatic
       model assigned to it can be entered. <br>
     </p>
     <br>
@@ -2202,7 +2202,7 @@ Phase
     </p>
     <p>For a sorption model, the DC list is enhanced with <a href="#SAT_C_0"><tt>SAT_C</tt></a>
       and <a href="#MaSDj_0"><tt>MaSDj</tt></a> tables, where the surface
-      species can be assigned to surface patches, electrostatic model planes,
+      species can be assigned to surface domains, electrostatic model planes,
       and site types, as well as the maximum site densities and charge
       distribution (CD) parameters can be specified.</p>
     <br>
@@ -2686,276 +2686,101 @@ to
       </dd>
       <dd> &nbsp; &nbsp; </dd>
       <dt> <a name="SAT_C_0"></a><big><big><b><tt>SAT_C[0]</tt></b></big></big>
-        - Classifier of methods of SACT&nbsp; calculation { L Q 1 2 3 4 F R N I
-        } and obsolete SAT calculation { C S }<br>
+        - Allocation of surface species to surface type (domain) { 0 1 2 3 }<br>
       </dt>
       <dd>
-        <p> This input column contains <a href="g_useref.html#SACT_CODES">SACT
-            codes for surface species</a>, used in calculation of&nbsp; the
-          surface activity coefficient terms (SACT). All values must be entered
-          by the user here because they cannot be collected from DComp or ReacDC
-          records. For the sorbent (end members), the <tt>"I"</tt> code must be
-          used.&nbsp; <br>
-        </p>
-      </dd>
-      <dd>
-        <p>The SACT codes will be automatically copied into the modelling
-          project. Some of new method codes require other parameters to be set
-          appropriately in the <small><a style="font-family: monospace;" href="#MaSDj_0"><big>MaSDj</big></a></small><span
-            style="font-family: monospace;">
-          </span>table, first of all, the site density parameter.&nbsp;
-          Recommended&nbsp; value in this column is "L" (competitive Langmuir
-          SACT) which produces effects similar to the site balance in LMA SCMs.
-          Competition takes place when more than one surface species is assigned
-          with the same site density parameter to the same site type on the same
-          surface type.</p>
-      </dd>
-      <dd>
-        <p>Use of the obsolete SAT codes and equations ( C, S ) is not
-          recommended.<span style="font-style: italic;"></span></p>
+        <p> This input column assigns each surface species to a surface type
+          (domain) on the solid sorbent, indexed from 0 (default) to 3
+          (<tt>MNST = 4</tt>). The number of active surface types is set
+          upon remake of the Phase record (see <a href="#Ph_nsi_0"><tt>Ph_nsi[0]</tt></a>).
+          For sorbent end-members (<tt>Q</tt>, <tt>P</tt>, <tt>R</tt>), enter 0 or
+          leave unused. Codes are automatically copied into the modelling
+          <a href="gems_scm.html#SATC__0">project system</a>.</p>
       </dd>
       <dd>&nbsp;&nbsp;</dd>
       <dt> <a name="SAT_C_1"></a><big><big><b><tt>SAT_C[1]</tt></b></big></big>
-        -&nbsp; Allocation of surface species to sorbent (end-members) { V } <br>
+        - Surface species: individual SACT method code { L C M Q 1 2 3 4 F R P f B W N I }<br>
       </dt>
       <dd>
-        <p> This input column contains the <a href="g_useref.html#SURFDC_ALLOC_CODES">allocation
-            codes</a> assigning a surface species to the whole solid carrier (<tt>"V"</tt>
-          code; default) or one of its end-members (<tt>&lt;digit&gt;</tt>). The
-          codes must be entered here by the user. Allocation codes will be
-          automatically copied into the modelling<a href="gems_scm.html">
-            project system </a>and can be edited there, if necessary. </p>
+        <p> This input column contains <a href="g_useref.html#SACT_CODES">individual SACT
+            codes for surface species</a>, used in calculation of the surface
+          activity coefficient terms (SACT). For the sorbent (end members) or
+          when SACT is disabled (e.g. in site-balance models), use <tt>"I"</tt>
+          or <tt>"N"</tt>. These codes are automatically copied into
+          <a href="gems_scm.html#SATC__1"><tt>SATC_[][1]</tt></a>.</p>
       </dd>
       <dt> <a name="SAT_C_2"></a><big><big><b><tt>SAT_C[2]</tt></b></big></big>
-        -&nbsp; Allocation of surface species to surface type on the
-        sorbent&nbsp; { 0 1 2 3 4 5 } <br>
-      </dt>
-      <dd>
-        <p> This input column contains the codes for assigning surface&nbsp;
-          species, sites, and electrical interface layer (EIL) models to a
-          certain surface type (or surface patch) on the solid sorbent. There
-          can be up to six surface patches (types) in a sorption phase, indexed
-          from 0 (default) to 5. The number of active surface types can be set
-          upon remake of the Phase record (see <a style="font-family: monospace;"
-            href="#Ph_nsi_0">Ph_nsi[0]</a>
-          field). Some common parameters for surface types can be set on Page 3
-          of the Phase window.&nbsp; </p>
-      </dd>
-      <dd>
-        <p>These indexes (allocation codes) must be entered here by the user.
-          They will be automatically copied into the modelling<a href="gems_scm.html">
-            project system </a>and can be edited there later on, if necessary.
-        </p>
-        &nbsp;&nbsp; </dd>
-      <dt> <a name="SAT_C_3"></a><big><big><b><tt>SAT_C[3]</tt></b></big></big>
-        -&nbsp; Allocation of the surface complex outer charge to EIL model
-        plane&nbsp; { 0&nbsp; 1 b&nbsp; 2 d&nbsp; 3 c } <br>
+        - Allocation of surface species to sorbent (or its end-members) { I V 0 1 2 3 4 5 }<br>
       </dt>
       <dd>
         <p> This input column contains the <a href="g_useref.html#SURFDC_ALLOC_CODES">allocation
-            codes</a> assigning an outer portion of the formula charge of a
-          surface species to a certain EIL model plane. The respective charge
-          should be given in the <a style="font-family: monospace;" href="#MaSDj_2">MaSDj[][2]</a><small>
-          </small>column. The charge given in <small><a href="#MaSDj_1"><big><span
-                  style="font-family: monospace;">MaSDj[][1]</span></big></a></small>
-          column ("inner charge") will be always assigned to the 0 EIL plane.
-          The associated EIL model (for this surface type) is encoded in the <small><a
-              href="#SCM_C"><big><span
-                  style="font-family: monospace;">SCM_C</span></big></a></small>
-          field on Page 3 of the Phase window.</p>
-      </dd>
-      <dd>
-        <p>Default allocation code is 0 (zero plane), which means that the whole
-          charge of surface species is located on the sorbent surface directly
-          (as in NEM, DLM, CCM, inner-sphere species in TLM, BSM and 3LM). Any
-          non-zero charge given in the <a style="font-family: monospace;" href="gm_phase.html#MaSDj_2">MaSDj[][2]</a>
-          column will be ignored in this case. </p>
-      </dd>
-      <dd>
-        <p>Charge of outer-sphere electrolyte complexes is usually allocated to
-          the beta (b) or 1 plane (in "classic" TLM or BSM) or the 2 (d)
-          plane&nbsp; (in three-layer CD model by Hiemstra &amp; Van Riemsdijk
-          (1996). The outer charge of inner-sphere adsorbed metal complexes or
-          anions considered in 3LM CD should be located on the 1 (b) plane. The
-          inner charge is assigned to 0 plane in all cases. Codes '3' or 'c' are
-          reserved for future implementations of EIL models.</p>
-      </dd>
-      <dd>
-        <p>The allocation codes must be entered here by the user. they will be
-          automatically copied into the modelling<a href="gems_scm.html">
-            project system </a>and can be edited there, if necessary. </p>
+            codes</a> assigning a surface species to the whole solid carrier
+          (<tt>"V"</tt> code; default) or one of its end-members (<tt>0..5</tt>).
+          Allocation codes are automatically copied into
+          <a href="gems_scm.html#SATC__2"><tt>SATC_[][2]</tt></a>.</p>
         &nbsp;&nbsp; </dd>
-      <dt> <a name="SAT_C_4"></a><big><big><b><tt>SAT_C[4]</tt></b></big></big>
-        -&nbsp; Allocation of surface species to site type within a surface type
-        { 0 1 2 3 4 5 } <br>
+      <dt> <a name="SAT_C_3"></a><big><big><b><tt>SAT_C[3]</tt></b></big></big>
+        - Units in which surface density is given in <tt>MaSDj</tt> { n } ( { m M g } reserved )<br>
       </dt>
       <dd>
-        <p> This input column contains the codes for assigning surface&nbsp;
-          species to a certain site type (within a surface type or patch) on the
-          sorbent surface. There can be up to six site types on one surface
-          type, indexed from 0 (default) to 5. </p>
-      </dd>
-      <dd>
-        <p>All species assigned to the same site type on the same surface patch
-          will potentially compete for these sites if a competitive SACT is used
-          (e.g. 'L'). All such competing species must be given the same value of
-          site density parameter (complete coverage site density) in the <small><a
-              href="#MaSDj_0"><big><span
-                  style="font-family: monospace;">MaSDj[][0]</span></big></a>
-          </small>column. </p>
-      </dd>
-      <dd>
-        <p>These indexes (allocation codes) must be entered here by the user.
-          They will be automatically copied into the modelling<a href="gems_scm.html">
-            project system </a>and can be edited there later on, if necessary.
-          <br>
-        </p>
-      </dd>
-      <dt> <a name="SAT_C_5"></a><big><big><b><tt>SAT_C[5]</tt></b></big></big>
-        -&nbsp; Units in which surface site density is given in MaSDj[][0]
-        column { n } ( { m M g } reserved } <br>
-      </dt>
-      <dd>
-        <p> This input column contains the code 'n' which tells that site
-          densities are given in nm<sup>-2</sup> units (one site per one square
-          nanometer). Other codes are reserved for future versions. </p>
+        <p> This input column contains the code <tt>'n'</tt> indicating that site
+          and complete-coverage densities in <a href="#MaSDj_0"><tt>MaSDj[][0]</tt></a>
+          are given in nm<sup>-2</sup> units (sites per square nanometer). Other
+          unit codes are reserved for future versions. (Note: EIL plane charge
+          distributions and site-type denticities are stored in
+          <a href="#CDc_0"><tt>CDc</tt></a> and <a href="#xSmD"><tt>xSmD</tt></a>
+          respectively.)</p>
       </dd>
       <dd> <br>
       </dd>
       <dt> <a name="MaSDj_0"></a><big><big><b><tt>MaSDj[0]</tt></b></big></big>
-        - Surface site (type) density parameter, in nm<sup>-2</sup>, to be used
-        in SACT calculations&nbsp;<br>
+        - Surface species complete coverage density parameter, in 1/nm<sup>2</sup><br>
       </dt>
       <dd>
-        <p>This input column contains surface site (or complete site coverage)
-          densities for&nbsp; surface species, expressed in 1/nm2 units. If
-          unknown, put here the standard-state reference density (12.05 nm<sup>-2</sup>).&nbsp;</p>
+        <p>This input column contains complete-coverage (or site) densities for
+          surface species, expressed in 1/nm<sup>2</sup> units (default reference
+          density 12.05 nm<sup>-2</sup>). Note that per-formula EIL plane charges
+          formerly stored in <tt>MaSDj[1..2]</tt> are now stored in
+          <a href="#CDc_0"><tt>CDc[0..3]</tt></a>.</p>
       </dd>
       <dd>
-        <p><b style="text-decoration: underline;">Attention: </b>All surface
-          species allocated to the same site type&nbsp; (<a style="font-family: monospace;"
-            href="#SAT_C_4">SAT_C[][4]</a>
-          column) on the same surface type (<a style="font-family: monospace;" href="#SAT_C_2">SAT_C[][,2]</a>
-          column)&nbsp; must have the same density parameter value if they are
-          assigned with a competitive SACT code in <a style="font-family: monospace;"
-            href="#SAT_C_0">SAT_C[][0]</a>
-          column). <br>
-        </p>
-      </dd>
-      <dd>
-        <p>Surface site densities will be automatically copied into the
-          modelling <a href="gems_scm.html">project system</a> and can be
-          edited there, if necessary. &nbsp;&nbsp;&nbsp; <br>
-        </p>
+        <p>These densities are automatically copied into the modelling
+          <a href="gems_scm.html#MaSdj__0">project system</a> and can be edited
+          there if necessary.</p>
       </dd>
       <dt> <a name="MaSDj_1"></a><big><big><b><tt>MaSDj[1]</tt></b></big></big>
-        - Effective part of the formula unit charge of surface species allocated
-        to 0 plane (sorbent surface)&nbsp; <br>
+        - SACT isotherm parameter 1 (interaction parameter <i>a<sub>F</sub></i> in
+        Frumkin / FFG SACT, &lt;0 repulsion, &gt;0 attraction)<br>
       </dt>
       <dd>
-        <p>These numbers will be used only in calculations of charge densities
-          and electrostatic potentials in CD EIL model Coulombic term, which
-          does not&nbsp; affect the overall charge balance in the chemical
-          system stoichiometry. Hence, the effective charges entered here must
-          not necessarily co-inside with formula charges of surface species. The
-          charges in this column will be applied regardless of the allocation
-          code set in <a style="font-family: monospace;" href="#SAT_C_3">SAT_C[][3]</a>
-          column.</p>
-      </dd>
-      <dd>
-        <p>Upon recalculation of Phase record, the numbers can be collected
-          initially from ReacDC records referred to in this Phase definition and
-          then edited by the user.</p>
-      </dd>
-      <dd>
-        <p>Later on, the data will be automatically copied into the modelling <a
-            href="gems_scm.html">project
-            system</a> and can be edited there, if necessary. </p>
+        <p>This input column contains an optional SACT isotherm parameter (in
+          Frumkin SACT, interaction parameter <i>a<sub>F</sub></i>; negative for
+          lateral repulsion, positive for lateral attraction). Automatically copied
+          into <a href="gems_scm.html#MaSdj__1"><tt>MaSdj_[][1]</tt></a>.</p>
       </dd>
     </dl>
     <dl>
       <dt> <a name="MaSDj_2"></a><big><big><b><tt>MaSDj[2]</tt></b></big></big>
-        - Effective part of the formula unit charge of surface species allocated
-        to 1 or 2 plane (CD 3LM;&nbsp; BSM, TLM) <br>
+        - SACT isotherm parameter 2 (e.g. coordination number / denticity <i>q</i>
+        in QCA, BET, Pivovarov isotherms)<br>
       </dt>
       <dd>
-        <p>This input column contains unit charges of surface species to be
-          allocated to one of outer EIL planes&nbsp; according to the allocation
-          code in <a style="font-family: monospace;" href="#SAT_C_3">SAT_C[][3]</a>
-          column. If the corresponding allocation code is '0', the charge value
-          in this column will be ignored.</p>
-      </dd>
-      <dd>
-        <p>These numbers will be used only in calculations of charge densities
-          and electrostatic potentials in CD EIL model Coulombic terms, which
-          does not&nbsp; affect the overall charge balance in the chemical
-          system stoichiometry. Hence, the effective charges entered here must
-          not necessarily co-inside with formula charges of surface species.</p>
-      </dd>
-      <dd>
-        <p>Upon recalculation of Phase record, the numbers can be collected
-          initially from ReacDC records referred to in this Phase definition and
-          then edited by the user.</p>
-      </dd>
-      <dd>
-        <p>Later on, the data will be automatically copied into the modelling <a
-            href="gems_scm.html">project
-            system</a> and can be edited there, if necessary.</p>
+        <p>This input column contains an optional SACT isotherm parameter (in
+          Frumkin SACT, coordination number, default 2; in QCA SACT, denticity
+          1..4; or <i>q</i> in BET / Pivovarov isotherms). Automatically copied
+          into <a href="gems_scm.html#MaSdj__2"><tt>MaSdj_[][2]</tt></a>.</p>
       </dd>
     </dl>
     <dl>
       <dt> <a name="MaSDj_3"></a><big><big><b><tt>MaSDj[3]</tt></b></big></big>
-        - SACT isotherm parameter 1 (e.g. interaction parameter <i>a<sub>F</sub></i>&nbsp;
-in
-        Frumkin SACT)<br>
+        - SACT isotherm parameter 3 (e.g. <i>b</i> in BET isotherm or <i>S</i> in
+        Pivovarov isotherm)<br>
       </dt>
       <dd>
-        <p>This input column contains an optional additional parameter value to
-          be used in some SACT equations.&nbsp; </p>
-      </dd>
-      <dd>
-        <p>&nbsp;In Frumkin SACT, this column should provide the value of
-          interaction parameter <i>a<sub>F</sub></i> (negative means lateral
-          repulsion, positive means lateral attraction).</p>
-      </dd>
-      <dd>
-        <p>Later on, the data will be automatically copied into the modelling <a
-            href="gems_scm.html">project
-            system</a> and can be edited there, if necessary. </p>
-      </dd>
-      <dt> <a name="MaSDj_4"></a><big><big><b><tt>MaSDj[4]</tt></b></big></big>
-        -&nbsp; SACT isotherm parameter 2 (e.g. denticity n in QCA SACTs) <br>
-      </dt>
-      <dd>
-        <p>This input column contains an optional additional parameter value to
-          be used in some SACT equations.&nbsp; </p>
-      </dd>
-      <dd>
-        <p>In Frumkin SACT, this column should provide the value of coordination
-          number (default value 2 gives the standard Frumkin term).</p>
-      </dd>
-      <dd>
-        <p>In QCA SACT, this column provides the denticity d (1, 2, 3 or 4).</p>
-      </dd>
-      <dd>
-        <p>Later on, the data will be automatically copied into the modelling <a
-            href="gems_scm.html">project
-            system</a> and can be edited there, if necessary.</p>
-      </dd>
-    </dl>
-    <dl>
-      <dt> <a name="MaSDj_5"></a><big><big><b><tt>MaSDj[5]</tt></b></big></big>
-        - SACT isotherm parameter 3 (reserved for future development of SACT
-        equations) &nbsp; <br>
-      </dt>
-      <dd>
-        <p>This input column contains an optional additional parameter value to
-          be used in&nbsp; SACT equations added in future.&nbsp;</p>
-      </dd>
-      <dd>
-        <p>&nbsp;Later on, the data will be automatically copied into the
-          modelling <a href="gems_scm.html">project system</a> and can be
-          edited there, if necessary. </p>
+        <p>This input column contains an optional third isotherm parameter value
+          used in specialized SACT equations (e.g., <i>b</i> in BET or <i>S</i>
+          in Pivovarov isotherms). Automatically copied into
+          <a href="gems_scm.html#MaSdj__3"><tt>MaSdj_[][3]</tt></a>.</p>
       </dd>
     </dl>
     <dl>
@@ -3597,114 +3422,119 @@ and
         </p>
       </dd>
       <dd> &nbsp;&nbsp; </dd>
-      <dt> <a name="SCM_C"></a><big><big><b><tt>SCM_C</tt></b></big></big> -
-        Classifier of SCM applied to surface patches/types {&nbsp; D C P S T 3 M I
-        N&nbsp; }<br>
+      <dt> <a name="SCM_C"></a><a name="SCM_C_0"></a><a name="SCM_C_1"></a><big><big><b><tt>SCM_C</tt></b></big></big> -
+        Classifier of EIL models applied to surface domains/types <tt>[MNST=4][2]</tt>:<br>
+        <tt>[0]</tt> EIL model code { 4 3 T S D C E U N };
+        <tt>[1]</tt> Common isotherm (SACT) code { L C M Q 1 2 3 4 F R P f B W I }<br>
       </dt>
       <dd>
-        <p> This input data object object contains the <a href="g_useref.html#SCM_CODES">SCM
-            codes</a> for each surface patch (type) on a sorption phase, e.g.
-          for each crystal face. The codes must be entered by user directly
-          here. Each surface patch can have an own surface complexation model,
-          as given by this code. On each patch, one or more surface site types
-          can be considered (via setting respective codes and site densities in
-          the <a href="#MaSDj_0"><tt>MaSDj</tt></a> table). </p>
+        <p> This input table (<tt>MNST = 4</tt> rows by 2 columns) contains in
+          column <tt>[0]</tt> the <a href="g_useref.html#SCM_CODES">EIL model
+          codes</a> (<tt>4</tt> = 4LM, <tt>3</tt> = 3LM CD-MUSIC, <tt>T</tt> =
+          TLM, <tt>S</tt> = BSM, <tt>D</tt> = DDL, <tt>C</tt> = CCM, <tt>E</tt> =
+          Tournassat TCE clay-edge, <tt>U</tt> = unused, <tt>N</tt> = NEM) and in
+          column <tt>[1]</tt> the common SACT isotherm codes for each active
+          surface domain (type) on a sorption phase.</p>
       </dd>
       <dd>
-        <p>SCM codes will be automatically copied into the modelling <a href="gems_scm.html">project
-            system</a> and can be edited there, if necessary.&nbsp; <br>
+        <p>Codes are automatically copied into the modelling <a href="gems_scm.html#SCMT_">project
+            system (<tt>SCMT_</tt>)</a> and can be edited there if necessary. <br>
         </p>
       </dd>
       <dd>&nbsp; &nbsp; </dd>
-      <dt> <a name="FSI_t"></a><big><big><b><tt>FSI_t</tt></b></big></big> -
-        Fraction of surface patch (type) relative to &nbsp;the whole surface of
-        the sorbent<br>
+      <dt> <a name="FSI_t"></a><a name="FSI_t_0"></a><a name="FSI_t_1"></a><a name="FSI_t_2"></a><a name="FSI_t_3"></a><big><big><b><tt>FSI_t</tt></b></big></big> -
+        Surface site type parameters <tt>[nSiT &lt;= 8][4]</tt><br>
       </dt>
       <dd>
-        <p> This input data object contains fractions of the total surface of
-          the sorbent assigned to each surface type. The numbers must be entered
-          by user; the total fraction may be greater or smaller than 1. The
-          total &lt; 1 indicates that the remaining part of the sorbent surface
-          is considered non-reactive. </p>
+        <p> Tier 2 table defining up to 8 surface site types:
+          <tt>[0]</tt> density of sites of this site type, 1/nm<sup>2</sup>;
+          <tt>[1]</tt> site capacity, mol/(kg sorbent);
+          <tt>[2]</tt> index of surface type owning this site type (<tt>0..3</tt>);
+          <tt>[3]</tt> reserved.</p>
       </dd>
       <dd>
-        <p>Surface patch fractions will be automatically copied into the
-          modelling <a href="gems_scm.html">project system</a> and can be
-          edited there, if necessary.</p>
+        <p>Automatically copied into the modelling <a href="gems_scm.html#Nfsp_">project
+            system (<tt>Nfsp_</tt>)</a>.</p>
       </dd>
       <dd>&nbsp;<br>
       </dd>
       <dt> <a name="MsDt_0"></a><big><big><b><tt>MsDt[0]</tt></b></big></big> -
-        Common maximum density of competitive surface complexes, nm<sup>-2</sup>
-        (obsolete)<br>
+        Fraction of surface type area relative to sorbent surface area <tt>[MNST=4][4]</tt><br>
       </dt>
       <dd>
-        <p>This input data object used in old SAT setup contains maximum density
-          of surface complexes (marked as "C" in the <a href="#SAT_C_0"><tt>SAT_C[0]</tt></a>
-          column) that compete for sites of the same type on the same surface
-          patch (type).&nbsp;</p>
+        <p>Fraction of the total sorbent specific surface area assigned to each
+          surface type (domain). The sum over active surface types may be equal to
+          or different from 1 (a sum &lt; 1 leaves the remainder non-reactive).</p>
       </dd>
       <dd>
-        <p>Common maximum densities will be automatically copied into the
-          modelling <a href="gems_scm.html">project system</a> and can be
-          edited there, if necessary.</p>
+        <p>Copied automatically into <a href="gems_scm.html#MaSdt_"><tt>MaSdt_</tt></a>
+          in the modelling project system.</p>
       </dd>
       <dd>&nbsp;&nbsp;&nbsp;</dd>
-      <dt> <a name="MsDt_1"></a><big><b><tt>MsDt[1]</tt></b></big> - SAT FFG
-        parameters (reserved) </dt>
+      <dt> <a name="MsDt_1"></a><big><b><tt>MsDt[1]</tt></b></big> -
+        Tournassat parameter A1 for clay edge (<tt>SC_TCE = 'E'</tt>) </dt>
       <dd>
-        <p>This data object is reserved for future implementation of new SCMs
-          and SAT equations. The cells must contain zeros in this version of
-          GEMS.&nbsp;</p>
+        <p>First Tournassat et al. (2013) charge-spillover parameter <i>a<sub>1</sub></i>
+          used for clay-edge surface types with <tt>SCM_C[][0] = 'E'</tt>.</p>
+      </dd>
+      <dd>&nbsp; <br>
+      </dd>
+      <dt> <a name="MsDt_2"></a><big><b><tt>MsDt[2]</tt></b></big> -
+        Tournassat parameter A2 for clay edge (<tt>SC_TCE = 'E'</tt>) </dt>
+      <dd>
+        <p>Second Tournassat et al. (2013) charge-spillover parameter <i>a<sub>2</sub></i>
+          used for clay-edge surface types with <tt>SCM_C[][0] = 'E'</tt>.</p>
+      </dd>
+      <dd>&nbsp; <br>
+      </dd>
+      <dt> <a name="MsDt_3"></a><big><b><tt>MsDt[3]</tt></b></big> -
+        Tournassat parameter A3 for clay edge (<tt>SC_TCE = 'E'</tt>) </dt>
+      <dd>
+        <p>Third Tournassat et al. (2013) charge-spillover parameter <i>a<sub>3</sub></i>
+          used for clay-edge surface types with <tt>SCM_C[][0] = 'E'</tt>.</p>
       </dd>
       <dd>&nbsp; <br>
       </dd>
       <dt> <a name="Cap_t_0"></a><big><big><b><tt>Cap_t[0]</tt></b></big></big>
-        - C1 - inner EDL capacitance density parameter, F/m<sup>2</sup> (TLM,
-        BSM, CCM)<br>
+        - C1 - inner EIL capacitance density parameter, F/m<sup>2</sup> (TLM, 3LM, 4LM, BSM, CCM)<br>
       </dt>
       <dd>
-        <p>This input data object contains values of inner capacitance density
-          C1 in F/m<sup>2</sup> for TLM, BSM and CCM for each surface type. The
-          numbers must be entered by user; default is 1.0 F/m<sup>2</sup>.&nbsp;</p>
-      </dd>
-      <dd>
-        <p>Values of C1 will be automatically copied into the modelling <a href="gems_scm.html">project
-            system</a> and can be edited there, if necessary.&nbsp; <br>
-        </p>
+        <p>Inner Helmholtz layer capacitance density C1 in F/m<sup>2</sup> for each
+          surface type (default 1.0 F/m<sup>2</sup>). Copied automatically into
+          <a href="gems_scm.html#XcapA_"><tt>XcapA_</tt></a> in the modelling project system.</p>
       </dd>
       <dt> <a name="Cap_t_1"></a><big><big><b><tt>Cap_t[1]</tt></b></big></big>
-        - C2 - outer EDL capacitance density parameter, F/m<sup>2</sup> (TLM);
-        anion C for BSM<br>
+        - C2 - outer EIL capacitance density parameter, F/m<sup>2</sup> (TLM, 3LM, 4LM)<br>
       </dt>
       <dd>
-        <p> This input data object contains values of outer capacitance density
-          C2 in F/m<sup>2</sup> for TLM for each surface type. The numbers must
-          be entered by user; default is 0.2 F/m<sup>2</sup> for TLM and 0 for
-          other SCMs. &nbsp;</p>
+        <p>Outer layer capacitance density C2 in F/m<sup>2</sup> for TLM, 3LM, and
+          4LM surface types (default 0.2 F/m<sup>2</sup>). Copied automatically into
+          <a href="gems_scm.html#XcapB_"><tt>XcapB_</tt></a> in the modelling project system.</p>
       </dd>
+      <dt> <a name="Cap_t_2"></a><big><big><b><tt>Cap_t[2]</tt></b></big></big>
+        - C3 - outer EIL capacitance density parameter, F/m<sup>2</sup> (4LM)<br>
+      </dt>
       <dd>
-        <p>Values of C2 will be automatically copied into the modelling <a href="gems_scm.html">project
-            system</a> and can be edited there, if necessary.&nbsp; &nbsp; <br>
-        </p>
+        <p>Third layer capacitance density C3 in F/m<sup>2</sup> for Four-Layer Model
+          (<tt>SC_4LM = '4'</tt>) surface types. Copied automatically into
+          <a href="gems_scm.html#XcapC_"><tt>XcapC_</tt></a> in the modelling project system.</p>
+      </dd>
+      <dt> <a name="Cap_t_3"></a><big><big><b><tt>Cap_t[3]</tt></b></big></big>
+        - <tt>f_zeta</tt> - slip-plane location factor for zeta potential, fraction of Debye length<br>
+      </dt>
+      <dd>
+        <p>Dimensionless fraction of the Debye length locating the hydrodynamic slip
+          plane for zeta-potential calculation (default 0.5). Copied automatically into
+          <a href="gems_scm.html#LocZf_"><tt>LocZf_</tt></a> in the modelling project system.</p>
       </dd>
       <dd>&nbsp;&nbsp; </dd>
-      <dt> <a name="XfIEC"></a><big><big><b><tt>XfIEC</tt></b></big></big> -
-        Density of permanent surface charge, mkeq/m<sup>2</sup> (for
-        electrostatic SCMs)</dt>
+      <dt> <a name="XfIEC"></a><a name="XfIEC_0"></a><a name="XfIEC_1"></a><big><big><b><tt>XfIEC</tt></b></big></big> -
+        Permanent surface charge <tt>[MNST=4][2]</tt>: density in 1/nm<sup>2</sup> (<tt>[0]</tt>) and IEC in eq/kg (<tt>[1]</tt>)</dt>
       <dd>
-        <p> This input data object contains values of permanent surface charge
-          in mkeq/m<sup>2</sup> for for each surface type. The numbers must be
-          entered by user; default is 0. Non-zero numbers must be entered for
-          surface types on which the ion exchange has to be considered using the
-          electrostatic SCM.&nbsp; <br>
-        </p>
-      </dd>
-      <dd>
-        <p>Values of permanent charge density will be automatically copied into
-          the modelling <a href="gems_scm.html">project system</a> and can be
-          edited there, if necessary. <br>
-        </p>
+        <p>Contains permanent (structural) surface charge density in 1/nm<sup>2</sup>
+          (column <tt>[0]</tt>) and ion-exchange capacity IEC in eq/kg (column
+          <tt>[1]</tt>) for each surface type (default 0). Automatically copied into
+          <a href="gems_scm.html#XfIEC_"><tt>XfIEC_</tt></a> in the modelling project system.</p>
       </dd>
       <dd>&nbsp;<br>
       </dd>
@@ -3852,7 +3682,7 @@ details
       </dd>
       <dd>&nbsp;&nbsp; &nbsp;&nbsp; </dd>
       <dt> <a name="Ph_Ps_0"></a><big><big><b><tt>Ph_Ps[0]</tt></b></big></big>
-        - Code of this phase aggregate state in the system { a g l h s d x }
+        - Code of this phase aggregate state in the system { a g l h s d i q x y z }
         &nbsp; <br>
       </dt>
       <dd>
@@ -3928,14 +3758,13 @@ details
       </dt>
       <dd>
         <p>This flag must be set on ( '+' or '*' ) using Phase wizard in order
-          to define a sorption phase with surface species. If the flag is on
-          then <tt><a href="#SCM_C">SCM_C</a>,<a href="#FSI_t">FSI_t</a>, <a href="#MsDt_0">MsDT</a>,
-            <a href="#Cap_t_0">Cap_t</a> </tt>and <a href="#XfIEC"><tt>XfIEC</tt></a>
-          data objects (visible in the "Phase" window) will be allocated. Each
-          of these objects will have the number of rows specified in the <a href="#Ph_nsi_0"><tt>Ph_nsi</tt></a>
-          &nbsp;field. In addition, the data objects <a href="#SAT_C_0"><tt>SAT_C</tt></a>
-          and <a href="#MaSDj"><tt>MaSDj</tt></a> will be allocated. Default
-          flag is off <tt>'-'</tt>.&nbsp; </p>
+          to define a sorption phase with surface species. If the flag is on, the
+          Tier 1 (<tt><a href="#SCM_C">SCM_C</a>, <a href="#MsDt_0">MsDt</a>,
+          <a href="#Cap_t_0">Cap_t</a>, <a href="#XfIEC">XfIEC</a></tt>), Tier 2
+          (<tt><a href="#FSI_t">FSI_t</a></tt>), and Tier 3 (<tt><a href="#SAT_C_0">SAT_C</a>,
+          <a href="#MaSDj_0">MaSDj</a>, <a href="#CDc_0">CDc</a>, <a href="#xSmD">xSmD</a></tt>)
+          sorption objects on Page 4 are allocated according to <a href="#Ph_nsi_0"><tt>Ph_nsi[0]</tt></a>
+          and <a href="#nIsoC_3"><tt>nIsoC[3]</tt></a>. Default flag is off <tt>'-'</tt>.</p>
         &nbsp; </dd>
       <dt> <a name="Ph_Nc_0"></a><big><big><b><tt>Ph_Nc[0]</tt></b></big></big>
         - Number of Dependent Components (species) in this phase definition <br>
@@ -4027,19 +3856,13 @@ index
       <dd>&nbsp;&nbsp; <br>
         &nbsp;&nbsp; </dd>
       <dt> <a name="Ph_nsi_0"></a><big><big><b><tt>Ph_nsi[0]</tt></b></big></big>
-        - Number of active surface patches/types (1 to 6, sorption phases only)
+        - Number of active surface domains/types (1 to 4, sorption phases only)
         <br>
       </dt>
       <dd>
-        <p>Shows number of surface types (minimum 1, maximum 6) defining how
-          many surface patches (types) will be considered (and how many rows
-          will be allocated in <tt><a href="#SCM_C">SCM_C</a>, <a href="#FSI_t">FSI_t</a>,
-            <a href="#MsDt_0">MsDT</a>, <a href="#Cap_t_0">Cap_t</a> </tt>and
-          <a href="#XfIEC"><tt>XfIEC</tt></a> data objects). The <a href="#Ph_Ps_5"><tt>Ph_Ps[5]</tt></a>
-          flag must also be set on in the case of sorption phase with surface
-          complexation. Number of surface types can be changed in Phase wizard
-          upon remake.<br>
-        </p>
+        <p>Shows number of active surface types (minimum 1, maximum <tt>MNST = 4</tt>)
+          defining how many surface domains (types) will be considered on this
+          sorption phase. Can be changed in Phase wizard upon remake.</p>
       </dd>
       <dd>
         <p>&nbsp;This cell must contain 0 (default) for all phase types except
@@ -4065,50 +3888,122 @@ index
     <br>
     <br>
     <hr style="width: 100%; height: 2px;">
-    <h3><a name="PHASE_DOD_SORPMOD"></a>5.2. Data objects for isolated
+    <h3><a name="PHASE_DOD_SORPMOD"></a>5.2. Data objects for modernized
       (ad)sorption and ion exchange models (TSorpMod parameters)</h3>
-    This section is under construction (will appear later).<br>
-    <br>
     <dl>
       <dt> <a name="kin_t_0"></a><b><tt><font size="+2">kin_t[0]</font></tt></b>
-        - Type code of adsorption/ ion exchange/ polyelectrolyte isotherm model
-        { N&nbsp; }<br>
+        - Type of adsorption/ ion exchange/ polyelectrolyte isotherm model { N }<br>
       </dt>
       <dd>
-        <p>This code defines the .</p>
-      </dd>
-      <dd>
-        <p>Possible codes: see <a href="g_useref.html#P_SOLT0">User's Reference</a>.
-          Default code: <tt>"I"</tt>.&nbsp;</p>
-      </dd>
-      <dd>
-        <p> In the Phase record,&nbsp; &nbsp; &nbsp;&nbsp;&nbsp; <br>
-        </p>
+        <p>Reserved top-level isotherm control code for sorption phase records
+          (see <a href="#SCM_C"><tt>SCM_C[1]</tt></a> and <a href="#SAT_C_1"><tt>SAT_C[1]</tt></a>
+          for active per-domain / per-species SACT settings). Default code: <tt>"N"</tt>.</p>
       </dd>
       <dt><b> <a name="kin_t_1"></a></b><tt style="font-weight: bold;"><font size="+2">kin_t[1]</font></tt>
-        - Type code of the sorption Electric Iinterface Layer (EIL,
-        electrostatic) model { N&nbsp;&nbsp; }_ </dt>
+        - Effective electrolyte valency (<tt>z_eff</tt>) / Grahame mode (sorption) or uptake model { N 4 3 2 1 C G }</dt>
       <dd>
-        <p> This code defines how the <br>
-        </p>
+        <p>Copied into <tt>pm.sMod[k][7]</tt> for per-phase diffuse-layer electrostatics
+          in sorption phases (or reserved uptake model in non-sorption phases):
+          <tt>N</tt>/<tt>4</tt> = 4th-moment RMS <tt>z_eff^(4)</tt> (default);
+          <tt>3</tt> = cubic <tt>I</tt>-weighted <tt>z_eff^(3)</tt>;
+          <tt>2</tt> = charge-weighted <tt>z_eff^(2)</tt>;
+          <tt>1</tt> = fixed symmetric 1:1 (<tt>z_eff = 1</tt>);
+          <tt>C</tt> = counterion-selective <tt>z_eff^(ct)</tt>;
+          <tt>G</tt> = exact multi-ion asymmetric Grahame Poisson-Boltzmann solver.
+          Selectable in Phase wizard upon create/clone/remake; changes propagate
+          into <tt>MULTI</tt> upon BCC rebuild / remake.</p>
       </dd>
+      <dt> <a name="PEIpc"></a><a name="PEIpc_0"></a><a name="PEIpc_1"></a><a name="PEIpc_2"></a><a name="PEIpc_3"></a><a name="PEIpc_4"></a><a name="PEIpc_5"></a><b><tt><font size="+2">PEIpc[0..5]</font></tt></b>
+        - Allocation flags for TSorpMod dynamic arrays { + * - }</dt>
       <dd>
-        <p>The code can be set in Phase wizard upon create/clone/remake of the
-          Phase record.&nbsp; </p>
+        <p>Flags controlling optional TSorpMod arrays:
+          <tt>PEIpc[0]</tt> <a href="#EIpc"><tt>EIpc</tt></a>;
+          <tt>PEIpc[1]</tt> <a href="#CDc_0"><tt>CDc</tt></a>;
+          <tt>PEIpc[2]</tt> <a href="#IsoP"><tt>IsoP</tt></a>;
+          <tt>PEIpc[3]</tt> <a href="#IsoS"><tt>IsoS</tt></a>;
+          <tt>PEIpc[4]</tt> <a href="#xSmD"><tt>xSmD</tt></a>;
+          <tt>PEIpc[5]</tt> reserved.</p>
       </dd>
+      <dt> <a name="nEIl"></a><a name="nEIl_0"></a><a name="nEIl_1"></a><a name="nEIl_2"></a><a name="nEIl_3"></a><b><tt><font size="+2">nEIl[0..3]</font></tt></b>
+        - EIL dimensions and BCC sorption parameter propagation switch</dt>
       <dd>
-        <p>If the .&nbsp; &nbsp; </p>
+        <p><tt>nEIl[0]</tt>: Number of electrostatic model layers (default 0, max 4);<br>
+          <tt>nEIl[1]</tt>: Number of electrostatic model parameters per layer (default 1, max 4);<br>
+          <tt>nEIl[2]</tt>: Number of charge distribution coefficients per surface species (default 0 or <tt>DMCDC=4</tt>);<br>
+          <tt>nEIl[3]</tt> (<tt>Res3</tt>): Switch for updating sorption parameters from this Phase in BCC if this phase is used in SysEq (<tt>1</tt> yes, <tt>0</tt> no; default <tt>0</tt>; reset to <tt>0</tt> after recomputing).</p>
       </dd>
+      <dt> <a name="nIsoC"></a><a name="nIsoC_0"></a><a name="nIsoC_1"></a><a name="nIsoC_2"></a><a name="nIsoC_3"></a><a name="nIsoC_4"></a><b><tt><font size="+2">nIsoC[0..4]</font></tt></b>
+        - Surface site and isotherm parameter dimensions</dt>
+      <dd>
+        <p><tt>nIsoC[0]</tt>: Number of isotherm coefficients per surface species DC (default 0);<br>
+          <tt>nIsoC[1]</tt>: Number of isotherm coefficients per surface site (default 0);<br>
+          <tt>nIsoC[2]</tt>: Expected maximum denticity number for surface species (default 1);<br>
+          <tt>nIsoC[3]</tt> (<tt>nSiT</tt>): Number of surface site types (<tt>0..8</tt>, set up on remake);<br>
+          <tt>nIsoC[4]</tt>: Reserved.</p>
+      </dd>
+      <dt> <a name="Vpor"></a><a name="Vpor_0"></a><a name="Vpor_1"></a><a name="Vpor_2"></a><a name="Vpor_3"></a><b><tt><font size="+2">Vpor[0..3]</font></tt></b>
+        - Specific pore volume, surface/pore fractions, and implicit sorbent mass</dt>
+      <dd>
+        <p><tt>Vpor[0]</tt>: Specific pore volume of (carrier) phase, m<sup>3</sup>/g (default 0);<br>
+          <tt>Vpor[1]</tt>: Fraction of sorbent surface area occupied by this surface tile (default 1);<br>
+          <tt>Vpor[2]</tt>: Fraction of phase pore volume occupied by this Donnan electrolyte (default 1);<br>
+          <tt>Vpor[3]</tt> (<tt>MsorI</tt>): Implicit sorbent mass (g) in site-balance-based sorption phase (default 0).</p>
+      </dd>
+      <dt> <a name="psdC"></a><a name="psdC_0"></a><a name="psdC_1"></a><a name="psdC_2"></a><a name="psdC_3"></a><b><tt><font size="+2">psdC[0..3]</font></tt></b>
+        - Permanent surface/Donnan charge densities and IEC</dt>
+      <dd>
+        <p><tt>psdC[0]</tt>: Permanent surface charge density (eq/m<sup>2</sup>, default 0);<br>
+          <tt>psdC[1]</tt>: Permanent Donnan volume charge density (eq/m<sup>3</sup>, default 0);<br>
+          <tt>psdC[2]</tt>: Ion exchange capacity IEC (eq/kg, default 0);<br>
+          <tt>psdC[3]</tt>: Reserved.</p>
+      </dd>
+      <dt> <a name="CDc"></a><a name="CDc_0"></a><a name="CDc_1"></a><a name="CDc_2"></a><a name="CDc_3"></a><b><tt><font size="+2">CDc[0..3]</font></tt></b>
+        - Charge distribution of surface species over EIL planes <tt>[nDC][4]</tt></dt>
+      <dd>
+        <p>Per-formula charge allocated to EIL planes: <tt>CDc[0]</tt> on A (0) plane;
+          <tt>CDc[1]</tt> on B (1) plane; <tt>CDc[2]</tt> on C (2) plane;
+          <tt>CDc[3]</tt> charge balance across all EIL planes (auto-computed).</p>
+      </dd>
+      <dt> <a name="xSmD"></a><b><tt><font size="+2">xSmD</tt></font></b>
+        - Denticity allocation across surface site types <tt>[nDC][8]</tt></dt>
+      <dd>
+        <p>Denticity (number of bonds) of each surface species on each surface site type
+          (<tt>0</tt> if the species does not bind to sites of that type).</p>
+      </dd>
+      <dt> <a name="EIpc"></a><b><tt><font size="+2">EIpc</font></tt></b>
+        - Array of electrostatic model parameter coefficients per EI layer <tt>[nEIl][nEIp]</tt></dt>
+      <dd><p>Optional TSorpMod array for extended EIL layer parameterizations.</p></dd>
+      <dt> <a name="IsoP"></a><b><tt><font size="+2">IsoP</font></tt></b>
+        - Array of isotherm parameter coefficients per surface species <tt>[nDC][nIsoC]</tt></dt>
+      <dd><p>Optional TSorpMod array for per-species isotherm coefficients.</p></dd>
+      <dt> <a name="IsoS"></a><b><tt><font size="+2">IsoS</font></tt></b>
+        - Array of isotherm parameter coefficients per surface site <tt>[nSiT][nIsoS]</tt></dt>
+      <dd><p>Optional TSorpMod array for per-site isotherm coefficients.</p></dd>
+      <dt> <a name="IsoC"></a><b><tt><font size="+2">IsoC</font></tt></b>
+        - Isotherm/SATC code for this surface site type <tt>2*[nSiT]</tt></dt>
+      <dd><p>Optional TSorpMod per-site isotherm and SACT code pairs <tt>{ L Q M F B ... }</tt>.</p></dd>
+      <dt> <a name="eimLl"></a><b><tt><font size="+2">eimLl</font></tt></b>,
+        <a name="eimPl"></a><b><tt><font size="+2">eimPl</font></tt></b>,
+        <a name="smcSl"></a><b><tt><font size="+2">smcSl</font></tt></b>,
+        <a name="smcSpl"></a><b><tt><font size="+2">smcSpl</font></tt></b>,
+        <a name="smcDl"></a><b><tt><font size="+2">smcDl</font></tt></b>,
+        <a name="smcDsl"></a><b><tt><font size="+2">smcDsl</font></tt></b>
+        - Comment/header label lists on Phase Page 4</dt>
+      <dd><p>Automatically populated row/column header labels displayed alongside Tier 1
+        (<tt>eimLl</tt>, <tt>eimPl</tt>), Tier 2 (<tt>smcSl</tt>, <tt>smcSpl</tt>),
+        and Tier 3 (<tt>smcDl</tt>, <tt>smcDsl</tt>) sorption tables in the Phase window.</p></dd>
     </dl>
-    <br>
-    TBD<br>
-    <br>
-    <br>
     <hr width="100%" size="2">
     <h3><a name="PHASE_DOD_KINMET"></a>5.3. Data objects for metastability and
       kinetics (TKinMet parameters)</h3>
     <br>
     <dl>
+      <dt> <a name="numpC"></a><a name="numpC_0"></a><a name="numpC_1"></a><a name="numpC_2"></a><a name="numpC_3"></a><a name="numpC_4"></a><a name="numpC_5"></a><a name="numpC_6"></a><b><tt><font size="+2">numpC[0..6]</font></tt></b>
+        - Kinetic / uptake / crystal-face dimension vector</dt>
+      <dd><p><tt>numpC[0..5]</tt>: Number of parallel reactions, species in activity products,
+        parallel-reaction parameters, per-species AP parameters, SSA correction coefficients,
+        and uptake model parameters; <tt>numpC[6]</tt>: number of crystal faces or surface
+        domains (<tt>1..4</tt>).</p></dd>
       <dt> <a name="kin_t_2"></a><b><tt><font size="+2">kin_t[2]</font></tt></b>
         - Type code of mineral-aqueous/gas reaction kinetic rate model&nbsp; { N
         M U X A P }<br>

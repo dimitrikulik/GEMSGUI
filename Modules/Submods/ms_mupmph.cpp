@@ -914,7 +914,7 @@ void TMulti::ph_sur_param(int k /*, int ka, int kk, int kka */) {
       ka >= pm.FIa || kka < 0 || kka >= mup->Fia)
     return; // some problem with dimensions
 
-  // Tier 1: Surface types / patches [MNST=4]
+  // Tier 1: Surface types / domains [MNST=4]
   for (i = 0; i < MNST; i++) {
     if (syp->PNfsp != S_OFF && syp->SCMC) {
       pm.SCMC[ka][i][0] = syp->SCMC[kka][i][0];
@@ -946,7 +946,7 @@ void TMulti::ph_sur_param(int k /*, int ka, int kk, int kka */) {
       continue;
     }
 
-    // Tier 1 surface type (patch) parameters: MASDT [NMSDT=4]
+    // Tier 1 surface type (domain) parameters: MASDT [NMSDT=4]
     for (int p = 0; p < NMSDT; p++) {
       if (syp->PMaSdt != S_OFF && syp->MASDT &&
           !IsFloatEmpty(syp->MASDT[kka][i][p]))
@@ -1043,7 +1043,7 @@ void TMulti::ph_sur_site_type_assign(int k, int jb, int je, int car_l[],
     if (syp->PSATT != S_OFF && syp->SATC) {
       pm.SATT[ja] = syp->SATC[jja][SURSP_INDIV_SACT_CODE];
 
-      // Allocation of surface species to surface type (patch)
+      // Allocation of surface species to surface type (domain)
       char st_c = syp->SATC[jja][SURSP_ALLOC_SURFTYPE];
       int st_val = -1;
       if (st_c >= '0' && st_c <= '9')
@@ -1186,7 +1186,7 @@ void TMulti::ph_sur_site_type_assign(int k, int jb, int je, int car_l[],
       if (pm.SATT[ja] == SAT_NCOMP && ist >= 0 && ist < MNST && ka >= 0 &&
           ka < pm.FIa && pm.MASDT)
         pm.MASDJ[ja][PI_DEN] = pm.MASDT[ka][ist][0];
-      // SCM Modernization: patch reactive area fraction
+      // SCM Modernization: domain reactive area fraction
       else if (pm.SATT[ja] == SAT_COMP)
         pm.MASDJ[ja][PI_DEN] = 1.0;
     }

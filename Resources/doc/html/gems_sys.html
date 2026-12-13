@@ -1356,6 +1356,13 @@ aqueous solution, Volts</dt>
 aqueous phase is included. Otherwise, this cell contains 0 or EMPTY.</dd>
   <dd>&nbsp;&nbsp;&nbsp; <br>
   </dd>
+  <dt> <a name="Zeff"></a><big><b><big><tt>Zeff</tt></big></b></big> -
+Effective valency of ions in aqueous electrolyte phase</dt>
+  <dd>&nbsp;</dd>
+  <dd>Effective ionic valency used in aqueous electrolyte electrostatic and
+Debye-length calculations when an aqueous phase is present.</dd>
+  <dd>&nbsp;&nbsp;&nbsp; <br>
+  </dd>
 </dl>
 
 <h4>Vectors </h4>
@@ -2052,7 +2059,7 @@ Flag to control re-loading thermodynamic data into Multi</dt>
   <dd>&nbsp;<br>
   </dd>
   <dt> <a name="pmIpar_11"></a><b><tt>pmIpar[11]</tt></b></dt>
-  <dd> max. number of surface types (6 in this version of GEMS) <br>
+  <dd> Max. number of surface types on sorption phase ( 4 ) <br>
   </dd>
   <dd>&nbsp;&nbsp;</dd>
   <dt> <a name="pmIpar_12"></a><b><big><tt>pmIpar[12]</tt></big></b></dt>
@@ -2302,10 +2309,17 @@ previous IPM iteration&nbsp;</dd>
   <dd>&nbsp;<br>
   </dd>
   <dt> <a name="Dres"></a><b><tt>Dres</tt></b></dt>
-  <dd> Residual deviations between the primal <a href="#y"><tt>y</tt></a>
-vector and the DT-restored <a href="#x"><tt>x</tt></a> vector (in
-IPM-2
-procedures) <br>
+  <dd> Fractional surface site occupancies <tt>D[NSURFSITES][MNST]</tt>
+in modernized SCMs (note: in pre-modernization IPM-2 code this slot held
+residual deviations between primal <a href="#y"><tt>y</tt></a> and
+DT-restored <a href="#x"><tt>x</tt></a>; the DOD label <tt>Dres</tt> is
+kept for backwards compatibility). <br>
+  </dd>
+  <dd>&nbsp;<br>
+  </dd>
+  <dt> <a name="gamFs"></a><b><tt>gamFs</tt></b></dt>
+  <dd> Copy of activity coefficients <tt>Gamma</tt> before the first
+entry into <tt>PhaseSelection()</tt>.<br>
   </dd>
   <dd>&nbsp;<br>
   </dd>

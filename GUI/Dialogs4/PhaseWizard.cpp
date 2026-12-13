@@ -177,7 +177,7 @@ QWidget* parent):
     bool isSorptionPhase = (phc == 'z' || phc == 'q' || phc == 'x' || phc == 'i' || phc == 'y' || flgs[11] == '+');
 
     if (isSorptionPhase) {
-        if (size[5] < 1) size[5] = MNST; // 6
+        if (size[5] < 1) size[5] = MNST; // 4
         if (size[14] < 1) size[14] = DMCDC; // 4 (nEIl)
         if (size[15] < 1) size[15] = DMCDC; // 4 (nEIp)
         if (size[16] < 1) size[16] = DMCDC; // 4 (nCDc)

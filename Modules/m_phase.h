@@ -104,8 +104,8 @@ typedef struct {        // Description of PHASE record (old part)
              // on remake)
       nscM,  // Number of parameters per solution phase species (cols in scoef
              // table)
-      NsuT, // N of (surface) types (patches) or faces (to set up on remake, max
-            // 6)
+      NsuT, // N of (surface) types (domains) or faces (to set up on remake, max
+            // 4)
       nMoi, // Number of different substituent moieties in multi-site mixing
             // model (0: simple mixing)
             //
@@ -142,7 +142,7 @@ typedef struct {        // Description of PHASE record (old part)
       numpC, /// number of uptake model parameter coefficients (per end member)
 
       nFaces, /// number of (separately considered) crystal faces or surface
-              /// patches ( 1 to 4 ) compare with NsuT, not the same as nSiT
+              /// domains ( 1 to 4 ) compare with NsuT, not the same as nSiT
 
       // TSorpMod stuff EIL model
       nEIl, // new: number of electrostatic model layers (default: 0, maximum 5)
@@ -241,11 +241,11 @@ typedef struct {        // Description of PHASE record (old part)
       ;
 
   // Old sorption model stuff - used so far, before TSolMod is implemented
-  // Data in NsuT rows for NsuT surface types (patches)
+  // Data in NsuT rows for NsuT surface types (domains)
   // Tier 1: input data per surface site type
   char (*SCMC)[NSCMC];   /// Class of EIL model [i][0] { 4 3 T S D C E I U N };
                          /// Common isotherm (SACT) codes [i][1] for surface
-                         /// types|patches ( L C Q 1 2 3 4 F R P f B W S N I )
+                         /// types|domains ( L C Q 1 2 3 4 F R P f B W S N I )
                          /// [MNST=4][2]
   float (*MASDT)[NMSDT]; /// Area fraction of surface type and other surface
                          /// type parameters [MNST=4][NMSDT=4] [i][0] Reactive
@@ -268,7 +268,7 @@ typedef struct {        // Description of PHASE record (old part)
 
   // Tier 2: input data per surface site type
   // Data in nSiT rows for surface site types from 0 to 7, all surf species
-  // related to given site(s) must link to the same surface type (patch)
+  // related to given site(s) must link to the same surface type (domain)
   float (*FsiT)[NFSIT]; /// [nSiT=8][NFSIT]
                         /// | Density of sites of this site type, 1/nm2
                         /// | Capacity of sites of this type, mol/(kg sorbent)
@@ -284,7 +284,7 @@ typedef struct {        // Description of PHASE record (old part)
 
   char (*SATC)[MNCAS]; /// SACT method codes & allocations of individual surface
                        /// species [nDC][MNCAS=4] [0] Allocation index of
-                       /// surface species to surface type (patch) { 0 1 2 3 4 5
+                       /// surface species to surface type (domain) { 0 1 2 3
                        /// max } [1] Surface species: individual SACT code { L Q
                        /// 1 2 3 4 F R N I } [2] Allocation of surface species
                        /// to sorbent (or its end-members) { I V 0 1 2 3 4 5 }
