@@ -24,6 +24,7 @@
 #include "KeyFilter.h"
 #include "service.h"
 #include "v_mod.h"
+#include "GEMS3K/m_const_base.h"
 
 
 void PhaseWizard::CmBack()
@@ -174,7 +175,9 @@ QWidget* parent):
         ui->kin_t1->setCurrentIndex(ii);
 
     char phc = flgs[6];
-    bool isSorptionPhase = (phc == 'z' || phc == 'q' || phc == 'x' || phc == 'i' || phc == 'y' || flgs[11] == '+');
+    bool isSorptionPhase = (phc == PH_ADSSBEIL || phc == PH_ADSORPT ||
+                            phc == PH_SORPTION || phc == PH_IONEX ||
+                            phc == PH_POLYEL || flgs[11] == '+');
 
     if (isSorptionPhase) {
         if (size[5] < 1) size[5] = MNST; // 4
@@ -355,10 +358,14 @@ TCStringArray& phase_sel, TCStringArray& lDCr_sel )
 double   PhaseWizard::getR2()
 {
     double r=ui->lineEdit_surfArea->text().toDouble();
-    QString str = ui->SCM_code->currentText();
+    QString scmStr = ui->SCM_code->currentText();
     QString pphStr = ui->pPhPs_0->currentText();
+    char mix = scmStr.isEmpty() ? MR_UNDEF : scmStr[0].toLatin1();
     char phc = pphStr.isEmpty() ? ' ' : pphStr[0].toLatin1();
-    if( (str[0] != QChar('N') && str[0] != QChar('U')) || phc == 'z' || phc == 'q' || phc == 'x' || ui->checkBoxSorption->isChecked() )
+    if( mix == MR_SORP_SMB || mix == MR_SORP_ELEM ||
+        phc == PH_ADSSBEIL || phc == PH_ADSORPT ||
+        phc == PH_SORPTION || phc == PH_POLYEL ||
+        ui->checkBoxSorption->isChecked() )
         if( approximatelyZero(r) ) r = 1.;
     return r;
 }
@@ -394,8 +401,10 @@ void PhaseWizard::getFlags( char flgs[37] )
         flgs[8] = '+';
     else flgs[8] = '-';
 
-    if( ui->checkBoxSorption->isChecked() || flgs[0] == 'A' ||
-        flgs[6] == 'z' || flgs[6] == 'q' || flgs[6] == 'x' || flgs[6] == 'i' )
+    if( ui->checkBoxSorption->isChecked() || flgs[0] == SM_SURCOM ||
+        flgs[6] == PH_ADSSBEIL || flgs[6] == PH_ADSORPT ||
+        flgs[6] == PH_SORPTION || flgs[6] == PH_IONEX ||
+        flgs[6] == PH_POLYEL )
         flgs[11] = '+';
     else flgs[11] = '-';
 
@@ -578,12 +587,43 @@ void PhaseWizard::phaseClassChanged(int index)
     if( txt.isEmpty() ) return;
     char phc = txt[0].toLatin1();
 
-    if( phc == 'z' || phc == 'q' || phc == 'x' || phc == 'i' )
+    if( phc == PH_ADSSBEIL || phc == PH_ADSORPT || phc == PH_SORPTION ||
+        phc == PH_IONEX || phc == PH_POLYEL )
     {
         // Select ModelCode 'A' (Adsorption) if not already a non-ideal model
-        int idxA = ui->ModelCode->findText(QChar('A'), Qt::MatchStartsWith|Qt::MatchCaseSensitive);
+        int idxA = ui->ModelCode->findText(QChar(static_cast<char>(SM_SURCOM)), Qt::MatchStartsWith|Qt::MatchCaseSensitive);
         if( idxA >= 0 && (ui->ModelCode->currentText().startsWith('I') || ui->ModelCode->currentText().startsWith('N')) )
             ui->ModelCode->setCurrentIndex(idxA);
+
+        if( phc == PH_ADSSBEIL || phc == PH_SORPTION || phc == PH_POLYEL )
+        {
+            int idxS = ui->AC_modeCode->findText(QChar(static_cast<char>(SM_STNGAM)), Qt::MatchStartsWith|Qt::MatchCaseSensitive);
+            if( idxS >= 0 && ui->AC_modeCode->currentText().startsWith('I') )
+                ui->AC_modeCode->setCurrentIndex(idxS);
+
+            QString curScm = ui->SCM_code->currentText();
+            if( curScm.startsWith(QLatin1Char(static_cast<char>(MR_UNDEF))) ||
+                curScm.startsWith(QLatin1Char(static_cast<char>(MR_SORP_SMB))) ||
+                curScm.startsWith(QLatin1Char(static_cast<char>(MR_SORP_ELEM))) )
+            {
+                char targetMix = (phc == PH_ADSSBEIL) ? static_cast<char>(MR_SORP_SMB)
+                                                      : static_cast<char>(MR_SORP_ELEM);
+                int idxMix = ui->SCM_code->findText(QChar(targetMix), Qt::MatchStartsWith|Qt::MatchCaseSensitive);
+                if( idxMix >= 0 )
+                    ui->SCM_code->setCurrentIndex(idxMix);
+            }
+        }
+        else
+        {
+            QString curScm = ui->SCM_code->currentText();
+            if( curScm.startsWith(QLatin1Char(static_cast<char>(MR_SORP_SMB))) ||
+                curScm.startsWith(QLatin1Char(static_cast<char>(MR_SORP_ELEM))) )
+            {
+                int idxN = ui->SCM_code->findText(QChar(static_cast<char>(MR_UNDEF)), Qt::MatchStartsWith|Qt::MatchCaseSensitive);
+                if( idxN >= 0 )
+                    ui->SCM_code->setCurrentIndex(idxN);
+            }
+        }
 
         ui->checkBoxSorption->setChecked(true);
 

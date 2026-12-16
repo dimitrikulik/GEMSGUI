@@ -1,92 +1,642 @@
-<!DOCTYPE doctype PUBLIC "-//w3c//dtd html 4.0 transitional//en">
-<html><head>
-  
+<!DOCTYPE html PUBLIC "-//w3c//dtd html 4.0 transitional//en">
+<html>
+
+<head>
   <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+  <title>GEMS3 Theory: Modernized Surface Complexation and Sorption Models</title>
+</head>
 
-  
-  <meta name="GENERATOR" content="Mozilla/4.72 [en]C-BLUEWIN-CH20  (Win98; I) [Netscape]">
-  <title>GEMS3 Theory SCM</title>
+<body>
+  <h1><img src="gems1.png" align="left" height="48" width="48">
+    GEM-Selektor version 3<br>
+  </h1>
 
-  
-</head><body>
-<h1><img src="gems1.png" align="left" height="48" width="48">
-GEM-Selektor version 3<br>
-</h1>
+  <h2>Modernized Multi-Surface, Multi-Site EIL and SACT Sorption Models</h2>
 
+  <p>This manual summarizes the physical chemistry, three-tier sorption phase
+    architecture, electrified interfacial layer (EIL) and surface activity
+    coefficient (SACT) equations, three modeling modes (<b>Mode A</b>,
+    <b>Mode B</b>, and <b>Mode C</b>), and data propagation
+    workflows implemented across <b>GEM-Selektor</b>, <b>GEMS3K</b>, and
+    <b>xGEMS</b>. Detailed input/output data-object definitions live in
+    <a href="gm_phase.html#MWPAGE_4"><tt>gm_phase.html</tt></a> (Phase Page 4),
+    <a href="gems_scm.html"><tt>gems_scm.html</tt></a> (System/MULTI), and
+    <a href="g_useref.html#SCM_EDL_CODES"><tt>g_useref.html</tt></a> (selector
+    codes).
+  </p>
 
-<h2>Theoretical Extensions for Surface Complexation</h2>
+  <hr size="2" width="100%">
 
-<hr size="2" width="100%">
-<h2> </h2>
+  <h3>Contents</h3>
+  <ul>
+    <li>
+      <p><a href="#THEORY_SCM_CONCEPT">1. Sorption Phase Concept and Three-Tier Architecture</a></p>
+    </li>
+    <li>
+      <p><a href="#THEORY_SCM_MODES">2. Three Sorption Modeling Modes: Modes A, B, and C</a></p>
+      <ul>
+        <li><a href="#THEORY_SCM_MODEA">2.1. Mode A: Elemental-Stoichiometry Phases (<tt>'x'</tt>,
+            <tt>'y'</tt>)</a></li>
+        <li><a href="#THEORY_SCM_MODEB">2.2. Mode B: Site-Balance Phases with EIL (<tt>'z'</tt>)</a></li>
+        <li><a href="#THEORY_SCM_MODEC">2.3. Mode C: Legacy Non-Electrostatic Phases (<tt>'q'</tt>,
+            <tt>'i'</tt>)</a></li>
+        <li><a href="#THEORY_SCM_COMPARE">2.4. Sorption Phase Classes &amp; Workflow Commonalities/Differences</a></li>
+      </ul>
+    </li>
+    <li>
+      <p><a href="#THEORY_SCM_EIL">3. Electrified Interfacial Layer (EIL) Models &amp; Basal Charge Spillover</a></p>
+    </li>
+    <li>
+      <p><a href="#THEORY_SCM_SACT">4. Non-Electrostatic Surface Activity Coefficient Terms (<tt>SACT</tt>)</a></p>
+    </li>
+    <li>
+      <p><a href="#THEORY_SCM_WORKFLOW">5. Inputs, Data Propagation Workflow, and Calculated Results</a></p>
+    </li>
+    <li>
+      <p><a href="#THEORY_SCM_GUIDE">6. Numerical Robustness &amp; Practitioner Model Selection</a></p>
+    </li>
+  </ul>
 
-<h3>Contents&nbsp; </h3>
+  <hr style="width: 100%; height: 2px;">
 
-<p>&nbsp;&lt;under construction&gt;<br>
-to be provided in version 2.2<br>
-</p>
+  <h2><a name="THEORY_SCM_CONCEPT"></a>1. Sorption Phase Concept and Three-Tier Architecture</h2>
 
-<hr style="width: 100%; height: 2px;"> <br>
+  <p>Natural mineral and engineered sorbents &mdash; from amphoteric metal
+    (hydr)oxides (gibbsite, goethite, ferrihydrite) to swelling and
+    non-swelling clay minerals (montmorillonite, illite, kaolinite) &mdash;
+    commonly expose multiple crystallographic regions or faces, each carrying
+    distinct reactive site families, site densities, permanent structural
+    charge, and interfacial electrostatics. Within Gibbs Energy Minimization
+    (GEM), sorption phases equilibrate simultaneously inside the same chemical
+    potential solver as aqueous electrolytes, gases, and solid solutions.</p>
 
-Surface complexation on mineral-water interfaces can be calculated in
-GEMS in a way similar to non-ideal solid solutions, with account for
-surface heterogeneity, multi-site adsorption and surface site
-saturation. <br>
+  <p>Every modernized sorption phase (<tt>Ph_Ps[0] = 'x'</tt>, <tt>'y'</tt>, or
+    <tt>'z'</tt>) shares one unified three-tier hierarchy beneath the phase's
+    total specific surface area <tt>A<sub>s</sub></tt> (<tt>Aalp</tt>, in
+    m<sup>2</sup>/g):
+  </p>
 
-<br>
+  <p align="center">
+    <img src="SCM-Concept-Hierarchy.png" alt="GEMS Sorption Phase Concept: General Hierarchical Structure" width="768"
+      height="432">
+  </p>
 
-It is assumed that ideal surface binding of ions from bulk aqueous
-electrolyte at low fractional surface coverage occurs in water
-monolayer in a "linear adsorption region" where the surface density
-(concentration) of adsorbed ions
-increases proportional to the ion activity in the bulk solution.
-Electrostatic effects on charged surface cause the surface complex
-concentration differ from the ideal one due to Coulombic correction
-terms that depend on the relative surface plane potentials, calculated
-from an electrostatic model of choice (CCM, DLM, TLM, XTLM, BSM, XBSM).
-Electrostatic corrections can also be ignored if non-electrostatic
-model (NEM) is selected for a given surface type on a
-given sorbent phase. <br>
+  <ul>
+    <li><b>Tier 1 &mdash; Surface Types (Domains, <tt>ist = 0..3</tt>, max <tt>MNST = 4</tt>):</b>
+      Represent distinct macroscopic crystallographic regions (for example,
+      clay siloxane basal planes on domain 0 vs. amphoteric edges on domain 1,
+      or <tt>{110}</tt> vs. <tt>{021}</tt> goethite faces). Each active domain
+      specifies its reactive area fraction <tt>&phi;<sub>&alpha;,p</sub></tt>
+      (<a href="gm_phase.html#MsDt_0"><tt>MsDt[0]</tt></a> /
+      <a href="gems_scm.html#MaSdt_"><tt>MaSdt_</tt></a>), optional permanent
+      structural charge <tt>XfIEC</tt> (nm<sup>-2</sup> or eq/kg), inner/outer
+      Helmholtz capacitances <tt>C<sub>1</sub>, C<sub>2</sub>, C<sub>3</sub></tt>,
+      electrokinetic slip-plane factor <tt>f<sub>&zeta;</sub></tt>, clay-edge
+      spillover parameters <tt>a<sub>1</sub>, a<sub>2</sub>, a<sub>3</sub></tt>,
+      and its own independent EIL model
+      (<a href="gm_phase.html#SCM_C"><tt>SCM_C[][0]</tt></a> /
+      <a href="gems_scm.html#SCMT_"><tt>SCMT_</tt></a>). The domain area
+      fractions <tt>&Sigma; &phi;<sub>&alpha;,p</sub></tt> need not sum to
+      <tt>1.0</tt>: values <tt>&lt; 1</tt> leave unreactive surface area
+      excluded, while overlapping representations can exceed <tt>1</tt>. Each
+      domain solves its own electrostatic potential cascade independently.
+    </li>
+    <li><b>Tier 2 &mdash; Surface Site Types (<tt>iss = 0..7</tt>, max <tt>nSiT = 8</tt>):</b>
+      Represent distinct functional binding site populations (such as weak
+      amphoteric <tt>W1</tt>, <tt>W2</tt> sites and strong high-affinity sites
+      <tt>S</tt>) anchored to a single parent domain <tt>p</tt> via
+      <a href="gm_phase.html#FSI_t"><tt>FSI_t[][2]</tt></a>
+      (<a href="gems_scm.html#Nfsp_"><tt>Nfsp_</tt></a>). Multiple site types
+      can share the same domain. Each site's surface density
+      <tt>&Gamma;<sub>C,t</sub></tt> (nm<sup>-2</sup>) and specific site
+      capacity <tt>q<sub>C,t</sub></tt> (mol/kg sorbent) satisfy the geometric
+      identity:<br><br>
+      <tt>q<sub>C,t</sub> = 1.660539 &times; 10<sup>-3</sup> &middot;
+        A<sub>s</sub> &middot; &phi;<sub>&alpha;,p</sub> &middot;
+        &Gamma;<sub>C,t</sub></tt>
+    </li>
+    <li><b>Tier 3 &mdash; Surface Species (<tt>Dependent Components</tt>):</b>
+      Represent neutral reference groups, protonated/deprotonated sites,
+      outer-sphere background electrolyte ion pairs, inner-sphere complexes, and
+      exchange species. Each species defines its site denticity vector
+      (<a href="gm_phase.html#xSmD"><tt>xSmD</tt></a>; multidentate complexes
+      must remain within a single parent domain), its domain &amp; SACT settings
+      (<a href="gm_phase.html#SAT_C"><tt>SAT_C</tt></a>,
+      <a href="gm_phase.html#MaSDj_0"><tt>MaSDj</tt></a>), and its EIL plane
+      charge allocations <tt>&Delta;z<sub>A</sub>, &Delta;z<sub>B</sub>,
+        &Delta;z<sub>C</sub></tt>
+      (<a href="gm_phase.html#CDc_0"><tt>CDc</tt></a> /
+      <a href="gems_scm.html#McdC_"><tt>McdC_</tt></a>).
+    </li>
+  </ul>
 
-&nbsp;<br>
+  <hr style="width: 100%; height: 2px;">
 
-In GEMS, one can have several sorption phases (with known specific
-surface area of the sorbent) with up to six different surface types on
-each one. Each
-surface type can have different EDL model and different maximum site
-density
-acting for a (non)competitive adsorption of several surface species.
-The
-site saturation effects are accounted for by &nbsp;using the surface
-activity
-terms (SAT) - activity-coefficient-like expressions derived from the
-Langmuir
-isotherm. <br>
+  <h2><a name="THEORY_SCM_MODES"></a>2. Three Sorption Modeling Modes: Modes A, B, and C</h2>
 
-<br>
+  <p>GEMS deliberately supports two complementary thermodynamic conventions
+    inside the same EIL physics &mdash; elemental-stoichiometry phases
+    (<b>Mode A</b>) and site-balance electrostatic phases
+    (<b>Mode B</b>) &mdash; together with legacy non-electrostatic
+    site-balance phases (<b>Mode C</b>) for exact historical
+    compatibility.</p>
 
-Details about mathematical representation of GEM SCMs and calculation
-of Coulombic terms and SAT are given in the <b><big><tt>SCM-corrections.pdf</tt></big></b>
-document (see <span style="font-family: monospace;">/program/doc/pdf</span>
-directory or GEMS-PSI web page) and references therein. <br>
+  <h3><a name="THEORY_SCM_MODEA"></a>2.1. Mode A: Elemental-Stoichiometry Phases (<tt>'x'</tt>, <tt>'y'</tt>)
+  </h3>
 
-&nbsp;&nbsp;<br>
+  <p>In Mode A (<tt>PH_SORPTION</tt> <tt>'x'</tt> and <tt>PH_POLYEL</tt>
+    <tt>'y'</tt>), each sorption phase contains an explicit solid or polymeric
+    sorbent carrier component (<tt>PhDCC = 'Q'</tt>, <tt>'P'</tt>, <tt>'R'</tt>,
+    or <tt>'M'</tt>/<tt>'I'</tt>), with <i>no</i> persistent surface-site
+    independent components (<tt>IComp</tt>) in the bulk recipe. Surface species
+    follow the asymmetric carrier&ndash;sorbate standard state normalized to the
+    universal reference site density <tt>&Gamma;<sub>o</sub> = 2 &times;
+      10<sup>-5</sup> mol/m<sup>2</sup> &approx; 12.044 nm<sup>-2</sup></tt>
+    (1pK / 2pK CD-MUSIC oxide conventions). Monolayer site saturation and
+    lateral interactions are enforced thermodynamically by <tt>SACT</tt>, so the
+    sorbent itself can dissolve, precipitate, or change mass cleanly up to
+    300 &deg;C.
+  </p>
 
-<br>
+  <p align="center">
+    <img src="Phase-Sorption-ModeA.png" alt="Mode A: Elemental-Stoichiometry Sorption Phases" width="768" height="285">
+  </p>
 
-<hr size="2" width="100%">
-<p><tt><a href="index.html"> To Contents</a> &nbsp; &nbsp; &nbsp;
-&nbsp; &nbsp;<a href="g_about.html">About GEM-Selektor</a> </tt><br>
-</p>
+  <h3><a name="THEORY_SCM_MODEB"></a>2.2. Mode B: Site-Balance Phases with EIL (<tt>'z'</tt>)</h3>
 
-<p><tt>end of file</tt> <br>
-&nbsp; </p>
+  <p>In Mode B (<tt>PH_ADSSBEIL</tt> <tt>'z'</tt>, developed for
+    <tt>ClaySorEl</tt>), persistent surface-site independent components
+    (<tt>IC_SSITE</tt>) enforce exact mole balances for basal exchanger sites,
+    weak edge sites (<tt>W1</tt>, <tt>W2</tt>), and strong sites, matching
+    mass-action-law (LMA) 2SPNE SC/CE formulations. No solid carrier DC is
+    required inside the sorption phase: GEMS reconstructs a virtual sorbent
+    mass (<a href="gems_scm.html#FWGTS"><tt>FWGTS</tt></a>) automatically from
+    active site inventories, specific surface area (<tt>Aalp</tt>), domain
+    area fractions (<tt>MaSdt</tt>), and site parameters (<tt>Nfsp</tt>; or uses
+    an optional override in Phase <a href="gm_phase.html#Vpor_3"><tt>Vpor[3]</tt></a>).
+    Species use the symmetric site mole-fraction scale so published LMA
+    <tt>log K</tt> values transfer directly; <tt>SACT</tt> is automatically
+    disabled (<tt>'I'</tt>) while all EIL models &mdash; including permanent
+    basal charge <tt>XfIEC</tt> and Tournassat clay-edge spillover
+    <tt>SC_TCE</tt> &mdash; run natively.
+  </p>
 
-<br>
+  <p align="center">
+    <img src="Phase-Sorption-ModeB.png" alt="Mode B: Site-Balance Sorption Phases with EIL Models" width="768"
+      height="285">
+  </p>
 
-<br>
+  <h3><a name="THEORY_SCM_MODEC"></a>2.3. Mode C: Legacy Non-Electrostatic Phases (<tt>'q'</tt>, <tt>'i'</tt>)
+  </h3>
 
-<br>
+  <p>Mode C (<tt>PH_ADSORPT</tt> <tt>'q'</tt> for competitive edge
+    complexation and <tt>PH_IONEX</tt> <tt>'i'</tt> for Vanselow or
+    Gaines&ndash;Thomas basal cation exchange) preserves classic MINSORB and
+    legacy <tt>ClaySor</tt> models bit-identically. Persistent site
+    <tt>IComp</tt>s handle site saturation stoichiometrically; no carrier DC,
+    specific surface area, or Tier 1 EIL setup is needed, and both <tt>EIL</tt>
+    and <tt>SACT</tt> routines are bypassed. Existing <tt>'q'</tt> or
+    <tt>'i'</tt> phases can be upgraded to electrostatic EIL modeling simply by
+    switching <tt>Ph_Ps[0]</tt> to <tt>'z'</tt> (Mode B) and populating Phase
+    Page 4.
+  </p>
 
-<br>
+  <p align="center">
+    <img src="Phase-Sorption-ModeC.png" alt="Mode C: Legacy Non-Electrostatic Site-Balance Phases" width="768"
+      height="256">
+  </p>
 
-</body></html>
+  <h3><a name="THEORY_SCM_COMPARE"></a>2.4. Sorption Phase Classes &amp; Workflow Commonalities/Differences</h3>
+
+  <p><b>Table 1a. Modernized Electrostatic &amp; SACT Sorption Phase Classes</b></p>
+  <table border="1" cellpadding="4" cellspacing="2" width="100%">
+    <tbody>
+      <tr>
+        <th>Class</th>
+        <th>Code</th>
+        <th>Sorbent &amp; Site Setup</th>
+        <th>Standard-State Scale</th>
+        <th>Active Terms</th>
+        <th>Primary Use Cases</th>
+      </tr>
+      <tr>
+        <td><tt>PH_SORPTION</tt></td>
+        <td align="center"><tt>'x'</tt></td>
+        <td>Carrier end-members (<tt>'Q'</tt>, <tt>'P'</tt>); no site ICs</td>
+        <td>Asymmetric (<tt>+ln 55.5084 + &Theta;</tt>)</td>
+        <td><b>SACT</b> (<tt>L,C,M,Q,F,P,W</tt>) + <b>EIL</b></td>
+        <td>(Hydr)oxides (goethite, gibbsite), reactive minerals, non-Langmuir / multi-dentate isotherms, <tt>T</tt> up
+          to 300 &deg;C</td>
+      </tr>
+      <tr>
+        <td><tt>PH_POLYEL</tt></td>
+        <td align="center"><tt>'y'</tt></td>
+        <td>Macromolecular / polymer carrier (<tt>'R'</tt>)</td>
+        <td>Asymmetric scale</td>
+        <td><b>SACT</b> + all <b>EIL</b> models</td>
+        <td>Humic substances, polyelectrolyte and organic gels</td>
+      </tr>
+      <tr>
+        <td><tt>PH_ADSSBEIL</tt></td>
+        <td align="center"><tt>'z'</tt></td>
+        <td>Virtual sorbent from site ICs (<tt>'s'</tt>/<tt>'a'</tt>); needs SSA</td>
+        <td>Symmetric (<tt>ln(x<sub>j</sub> / X<sub>k</sub>)</tt>)</td>
+        <td>All <b>EIL</b> models (<tt>SC_TCE</tt> + <tt>XfIEC</tt>); SACT = 0</td>
+        <td>Swelling/non-swelling clays (<tt>ClaySorEl</tt>, montmorillonite, illite), direct LMA <tt>log
+            K<sup>int</sup></tt> encoding</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <br>
+  <p><b>Table 1b. Legacy Non-Electrostatic <tt>ClaySor</tt> Phase Classes (Mode C)</b></p>
+  <table border="1" cellpadding="4" cellspacing="2" width="100%">
+    <tbody>
+      <tr>
+        <th>Class</th>
+        <th>Code</th>
+        <th>Site &amp; Carrier Setup</th>
+        <th>Standard-State Scale</th>
+        <th>Active Terms</th>
+        <th>Primary Use Cases</th>
+      </tr>
+      <tr>
+        <td><tt>PH_ADSORPT</tt></td>
+        <td align="center"><tt>'q'</tt></td>
+        <td>Persistent site ICs (<tt>'s'</tt>/<tt>'a'</tt>); no SSA required</td>
+        <td>Symmetric (<tt>ln(x<sub>j</sub> / X<sub>k</sub>)</tt>)</td>
+        <td>Competitive balance (<b>EIL = 0</b>, <b>SACT = 0</b>)</td>
+        <td>Classic non-electrostatic Bradbury&ndash;Baeyens / MINSORB edge complexation</td>
+      </tr>
+      <tr>
+        <td><tt>PH_IONEX</tt></td>
+        <td align="center"><tt>'i'</tt></td>
+        <td>Persistent exchange IC (<tt>'s'</tt>/<tt>'a'</tt>); no SSA required</td>
+        <td>Symmetric mole / eq fraction</td>
+        <td>Exchange balance (<b>EIL = 0</b>, <b>SACT = 0</b>)</td>
+        <td>Classic Vanselow or Gaines&ndash;Thomas cation exchange</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p><b>Workflow commonalities &amp; key differences:</b> All three modes share
+    the same <tt>Phase &rarr; Project &rarr; BCC &rarr; SysEq &rarr; EqDemo</tt>
+    workflow and the unified Page 4 editor. The main practical differences are:
+    (1) bulk-recipe input uses solid carrier moles in Mode A vs. persistent site
+    <tt>IComp</tt> moles in Modes B and C; (2) Tier 1 EIL and Tier 2 site
+    tables drive Coulomb corrections in Modes A and B, while Mode C leaves them
+    inactive; and (3) <tt>SACT</tt> parameters (<tt>SATC[][1]</tt>,
+    <tt>MaSDj</tt>) are active only in Mode A and must remain set to <tt>'I'</tt>
+    (<tt>SACT_INDEF</tt>) in Modes B and C.
+  </p>
+
+  <hr style="width: 100%; height: 2px;">
+
+  <h2><a name="THEORY_SCM_EIL"></a>3. Electrified Interfacial Layer (EIL) Models &amp; Basal Charge Spillover</h2>
+
+  <p>When any active domain carries an electrostatic classifier
+    (<tt>'4'</tt>, <tt>'3'</tt>, <tt>'T'</tt>, <tt>'S'</tt>, <tt>'D'</tt>,
+    <tt>'C'</tt>, or <tt>'E'</tt>), <tt>IS_EtaCalc()</tt> accumulates moles of
+    interfacial charge on planes <tt>A (0)</tt>, <tt>B (1/&beta;)</tt>, and
+    <tt>C (2/&gamma;/d)</tt> by combining permanent structural charge
+    (<tt>XfIEC</tt> on the 0-plane) with species charges
+    <tt>&Sigma;<sub>j</sub> x<sub>j</sub> &Delta;z<sub>q</sub></tt> from
+    <tt>mCDc</tt>, enforces interfacial electroneutrality
+    <tt>&sigma;<sub>d</sub> = -(&sigma;<sub>0</sub> + &sigma;<sub>1</sub> +
+      &sigma;<sub>2</sub>)</tt>, and solves for plane potentials
+    <tt>&psi;<sub>0</sub>, &psi;<sub>1</sub>, &psi;<sub>2</sub>,
+      &psi;<sub>d</sub>, &zeta;</tt> against bulk water (<tt>&psi;<sub>aq</sub> = 0</tt>).
+  </p>
+
+  <p align="center">
+    <img src="Phase-Sorption-EIL-Modes.jpg" alt="Comparison of All Eight EIL Modes per Surface Domain in GEMS"
+      width="768" height="457">
+  </p>
+
+  <p><b>Table 2. Implemented EIL Models (<tt>SCMC[][0]</tt>) and Potential-Drop Relations</b></p>
+  <table border="1" cellpadding="4" cellspacing="2" width="100%">
+    <tbody>
+      <tr>
+        <th>Code</th>
+        <th>Model Name</th>
+        <th>Caps</th>
+        <th>Planes</th>
+        <th>Potential Cascade (toward surface)</th>
+        <th>Key Physical Behavior &amp; Notes</th>
+      </tr>
+      <tr>
+        <td align="center"><tt>'N'</tt>/<tt>'U'</tt></td>
+        <td>Non-Electr. / Unused</td>
+        <td align="center">&mdash;</td>
+        <td align="center">diag. <tt>&sigma;<sub>0</sub></tt></td>
+        <td><tt>&psi;<sub>0</sub> = &psi;<sub>1</sub> = &psi;<sub>2</sub> = &psi;<sub>d</sub> = &zeta; = 0</tt></td>
+        <td><tt>'U'</tt> skips EIL; <tt>'N'</tt> computes <tt>&sigma;<sub>0</sub></tt> diagnostically only</td>
+      </tr>
+      <tr>
+        <td align="center"><tt>'C'</tt></td>
+        <td>Constant Cap. (<tt>CCM</tt>)</td>
+        <td align="center"><tt>C<sub>1</sub></tt></td>
+        <td align="center"><tt>0</tt></td>
+        <td><tt>&psi;<sub>0</sub> = &sigma;<sub>0</sub> / C<sub>1</sub></tt> (<tt>&psi;<sub>1</sub> = &psi;<sub>2</sub>
+            = &psi;<sub>d</sub> = 0</tt>)</td>
+        <td>High constant ionic strength limit without diffuse decay</td>
+      </tr>
+      <tr>
+        <td align="center"><tt>'D'</tt></td>
+        <td>Diffuse DL (<tt>DDL</tt>)</td>
+        <td align="center">&mdash;</td>
+        <td align="center"><tt>0 &equiv; d</tt></td>
+        <td><tt>&psi;<sub>0</sub> = &psi;<sub>d</sub> = &psi;<sub>GC</sub>(&sigma;<sub>d</sub>)</tt></td>
+        <td>Pure Gouy&ndash;Chapman diffuse layer; classical Dzombak&ndash;Morel</td>
+      </tr>
+      <tr>
+        <td align="center"><tt>'S'</tt></td>
+        <td>Basic Stern (<tt>BSM</tt>)</td>
+        <td align="center"><tt>C<sub>1</sub></tt></td>
+        <td align="center"><tt>0, d (1/2)</tt></td>
+        <td><tt>&psi;<sub>d</sub> =
+            &psi;<sub>GC</sub>(-(&sigma;<sub>0</sub>+&sigma;<sub>1</sub>+&sigma;<sub>2</sub>))</tt>,
+          <tt>&psi;<sub>0</sub> = &psi;<sub>d</sub> + &sigma;<sub>0</sub>/C<sub>1</sub></tt>
+        </td>
+        <td>Maps both <tt>mCDc[1]</tt> and <tt>mCDc[2]</tt> to the <tt>d</tt>-plane (<tt>&psi;<sub>1</sub> =
+            &psi;<sub>2</sub> = &psi;<sub>d</sub></tt>)</td>
+      </tr>
+      <tr>
+        <td align="center"><tt>'T'</tt></td>
+        <td>Triple-Layer (<tt>TLM</tt>)</td>
+        <td align="center"><tt>C<sub>1</sub>, C<sub>2</sub></tt></td>
+        <td align="center"><tt>0, 1(&beta;), d</tt></td>
+        <td><tt>&psi;<sub>d</sub> = &psi;<sub>GC</sub>(&sigma;<sub>d</sub>)</tt>, <tt>&psi;<sub>&beta;</sub> =
+            &psi;<sub>d</sub> + (&sigma;<sub>0</sub>+&sigma;<sub>&beta;</sub>)/C<sub>2</sub></tt>, <tt>&psi;<sub>0</sub>
+            = &psi;<sub>&beta;</sub> + &sigma;<sub>0</sub>/C<sub>1</sub></tt></td>
+        <td>Classical Hayes&ndash;Leckie ion-pair model + optional <tt>XfIEC</tt></td>
+      </tr>
+      <tr>
+        <td align="center"><tt>'3'</tt></td>
+        <td>CD-MUSIC <tt>3LM</tt></td>
+        <td align="center"><tt>C<sub>1</sub>, C<sub>2</sub></tt></td>
+        <td align="center"><tt>0, 1, 2 &equiv; d</tt></td>
+        <td>Same cascade as <tt>TLM</tt>; supports <tt>&Delta;z<sub>C</sub> &ne; 0</tt> on <tt>2 = d</tt></td>
+        <td>Exact limit of <tt>4LM</tt> as <tt>C<sub>3</sub> &rarr; &infin;</tt>; matches Hiemstra &amp; van Riemsdijk
+        </td>
+      </tr>
+      <tr>
+        <td align="center"><tt>'4'</tt></td>
+        <td>Four-Layer (<tt>4LM</tt>)</td>
+        <td align="center"><tt>C<sub>1</sub>, C<sub>2</sub>, C<sub>3</sub></tt></td>
+        <td align="center"><tt>0, 1, 2, d</tt></td>
+        <td>Adds <tt>&psi;<sub>2</sub> = &psi;<sub>d</sub> + (-&sigma;<sub>d</sub>)/C<sub>3</sub></tt> beneath
+          <tt>3LM</tt>
+        </td>
+        <td>Separates outer-sphere 2-plane from diffuse-layer head <tt>d</tt></td>
+      </tr>
+      <tr>
+        <td align="center"><tt>'E'</tt></td>
+        <td>Tournassat (<tt>SC_TCE</tt>)</td>
+        <td align="center"><tt>C<sub>1</sub>, C<sub>2</sub></tt></td>
+        <td align="center"><tt>0, 1, d</tt></td>
+        <td>2D-PB basal-spillover <tt>&psi;<sub>d</sub>(Q<sub>edge</sub> + A<sub>3</sub>(I))</tt>, plus
+          <tt>C<sub>1</sub>, C<sub>2</sub></tt> Stern drops
+        </td>
+        <td>Captures 2:1 clay basal negative potential spillover onto edges</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>For each surface complex, the Coulombic free-energy shift added to the
+    chemical potential (in <tt>RT</tt> units, clamped to <tt>&plusmn;30</tt>) is:<br><br>
+    <tt>CTerms[j] = (F / RT) &middot; (&Delta;z<sub>A</sub> &psi;<sub>0</sub> +
+      &Delta;z<sub>B</sub> &psi;<sub>1</sub> + &Delta;z<sub>C</sub> &psi;<sub>2</sub>)</tt>
+  </p>
+
+  <p><b>Diffuse layer, <tt>z<sub>eff</sub></tt> modes, and <tt>&zeta;</tt>
+      potential:</b> In <tt>DDL</tt>, <tt>BSM</tt>, <tt>TLM</tt>, <tt>3LM</tt>,
+    and <tt>4LM</tt>, the <tt>d</tt>-plane potential follows the Grahame
+    relation with Debye length <tt>&kappa;<sup>-1</sup> &prop; I<sup>-1/2</sup></tt>
+    (<tt>&approx; 0.962 nm</tt> at <tt>I = 0.1 M</tt>, 25 &deg;C), and the
+    electrokinetic shear-plane potential evaluates the nonlinear Gouy&ndash;Chapman
+    decay <tt>&zeta; = &psi;(f<sub>&zeta;</sub> &kappa;<sup>-1</sup>)</tt>.
+    Each sorption phase selects its diffuse-layer electrolyte representation in
+    <a href="gm_phase.html#kin_t_1"><tt>kin_t[1]</tt></a>
+    (<a href="g_useref.html#ZEFF_MODES"><tt>ZEFF_MODES</tt></a>): default
+    <tt>'N'/'4'</tt> (<tt>z<sub>eff</sub><sup>(4)</sup></tt>), cubic
+    <tt>'3'</tt>, charge-weighted <tt>'2'</tt>, symmetric <tt>'1'</tt>,
+    counterion-selective <tt>'C'</tt>, or exact multi-ion asymmetric Grahame
+    Newton solver <tt>'G'</tt>.
+  </p>
+
+  <p><b>Tournassat 2D-PB basal-to-edge spillover (<tt>SC_TCE</tt>, code <tt>'E'</tt>):</b>
+    On platy 2:1 phyllosilicates (smectite, illite), negative fixed structural
+    charge on basal siloxane faces spills electrostatically around particle
+    edges at low ionic strength (<tt>I &lt; 0.3 M</tt>), inducing a negative
+    <tt>&psi;<sub>d</sub></tt> bias even at zero edge charge
+    <tt>Q<sub>edge</sub> = &sigma;<sub>0</sub> + &sigma;<sub>&beta;</sub> +
+      &sigma;<sub>2</sub> = 0</tt>:
+  </p>
+
+  <p align="center">
+    <img src="SCM-TCE-Clay-Spillover.png" alt="Basal-to-edge electrostatic spillover on clay edges" width="768"
+      height="318">
+  </p>
+
+  <p>Inside <tt>SC_TCE</tt> (<a href="gm_phase.html#MsDt_1"><tt>MsDt[1..3]</tt></a>
+    = <tt>a<sub>1</sub>, a<sub>2</sub>, a<sub>3</sub></tt>), the edge
+    <tt>d</tt>-plane potential is evaluated as:<br><br>
+    <tt>&psi;<sub>d</sub> = (A<sub>1</sub>(I) / (F/RT)) &middot;
+      asinh[ A<sub>2</sub>(I) &middot; (Q<sub>edge</sub> + A<sub>3</sub>(I)) ],
+      &nbsp;&nbsp; A<sub>3</sub>(I) = a<sub>3</sub> &middot; max(0,
+      -log<sub>10</sub> I)<sup>1.60</sup></tt>
+  </p>
+
+  <p align="center">
+    <img src="Phase-Sorption-EIL-Potential-Decay.jpg" alt="Spatial EIL potential decay and SC_TCE spillover comparison"
+      width="768" height="331">
+  </p>
+
+  <hr style="width: 100%; height: 2px;">
+
+  <h2><a name="THEORY_SCM_SACT"></a>4. Non-Electrostatic Surface Activity Coefficient Terms (<tt>SACT</tt>)</h2>
+
+  <p>In Mode A carrier-based phases (<tt>'x'</tt>, <tt>'y'</tt>), <tt>SACT</tt>
+    (<tt>ln &gamma;<sub>j</sub> = ln &Xi;<sub>j</sub> + ln &gamma;<sub>F,j</sub></tt>)
+    provides configurational site saturation and lateral adsorbate interactions
+    from fractional coverage <tt>&theta;<sub>j</sub> = &Gamma;<sub>j</sub> /
+      &Gamma;<sub>C</sub></tt>. Rather than truncating below <tt>&theta; = 0.5</tt>,
+    modernized isotherms remain continuous across <tt>(0, 1/&delta;)</tt> and
+    apply a <tt>C<sup>1</sup></tt>-smooth rational barrier
+    <tt>update_q2_theta()</tt> above <tt>1 - IEPS</tt> (<tt>IEPS = 10<sup>-3</sup></tt>).
+    In Modes B (<tt>'z'</tt>) and C (<tt>'q'</tt>, <tt>'i'</tt>), <tt>SACT</tt>
+    remains disabled (<tt>'I'</tt>, <tt>lnSACT = 0</tt>).
+  </p>
+
+  <p align="center">
+    <img src="Phase-Sorption-SACT-Isotherms.jpg" alt="Modernized SACT functions and non-electrostatic isotherms"
+      width="768" height="340">
+  </p>
+
+  <p><b>Table 3. Active SACT Isotherm Selectors (<tt>SCM_C[][1]</tt> / <tt>SAT_C[][1]</tt>,
+      see <a href="g_useref.html#SACT_CODES"><tt>SACT_CODES</tt></a>)</b></p>
+  <table border="1" cellpadding="4" cellspacing="2" width="100%">
+    <tbody>
+      <tr>
+        <th>Code</th>
+        <th>Model Name</th>
+        <th>Physical Meaning</th>
+        <th>Key Parameters (<tt>MaSDj</tt> / <tt>Nfsp</tt>)</th>
+      </tr>
+      <tr>
+        <td align="center"><tt>'L'</tt>, <tt>'N'</tt></td>
+        <td>Non-competitive Langmuir</td>
+        <td>Individual species saturation <tt>ln(1 / (1 - &theta;<sub>j</sub>))</tt></td>
+        <td>Species limit <tt>&Gamma;<sub>C</sub></tt> (<tt>MaSDj[0]</tt>)</td>
+      </tr>
+      <tr>
+        <td align="center"><tt>'C'</tt></td>
+        <td>Competitive monodentate Langmuir</td>
+        <td>Shared single-site occupancy <tt>&Sigma; &theta;<sub>k</sub></tt> across co-sorbing species</td>
+        <td>Site-type capacity <tt>&Gamma;<sub>C,si</sub></tt> (<tt>Nfsp[0]</tt>)</td>
+      </tr>
+      <tr>
+        <td align="center"><tt>'M'</tt></td>
+        <td>Competitive mixed-denticity Langmuir</td>
+        <td>Denticity-weighted site occupancy for mobile species</td>
+        <td>Site capacity <tt>Nfsp[0]</tt> + <tt>xSmD</tt></td>
+      </tr>
+      <tr>
+        <td align="center"><tt>'Q'</tt>, <tt>'1'..'4'</tt></td>
+        <td>Quasi-Chemical Approximation (QCA-L)</td>
+        <td>Immobilized 1&ndash;4 dentate configurational entropy; plateau at <tt>1/&delta;</tt></td>
+        <td><tt>MaSDj[0]</tt>, denticity <tt>&delta; = &Sigma; xSmD</tt></td>
+      </tr>
+      <tr>
+        <td align="center"><tt>'F'</tt>, <tt>'R'</tt></td>
+        <td>Frumkin / Fowler&ndash;Guggenheim</td>
+        <td>Langmuir saturation + linear lateral interaction (<tt>&alpha; &lt; 0</tt> repuls., <tt>&gt; 0</tt> attract.)
+        </td>
+        <td><tt>MaSDj[0]</tt>, <tt>a<sub>F</sub> = MaSDj[1]</tt>, <tt>c<sub>N</sub> = MaSDj[2]</tt></td>
+      </tr>
+      <tr>
+        <td align="center"><tt>'P'</tt>, <tt>'W'</tt></td>
+        <td>Pivovarov (1998) / Virial</td>
+        <td>Generalized site-cluster interaction (<tt>'P'</tt>) or exponential virial (<tt>'W'</tt>)</td>
+        <td><tt>MaSDj[0..3]</tt></td>
+      </tr>
+      <tr>
+        <td align="center"><tt>'I'</tt></td>
+        <td>Indefinite / No SACT</td>
+        <td>No non-electrostatic SACT correction (<tt>ln &gamma;<sub>j</sub> = 0</tt>)</td>
+        <td>Mandatory for carriers and Modes B &amp; C</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <hr style="width: 100%; height: 2px;">
+
+  <h2><a name="THEORY_SCM_WORKFLOW"></a>5. Inputs, Data Propagation Workflow, and Calculated Results</h2>
+
+  <p align="center">
+    <img src="Phase-Three-Tier-Sorption.png" alt="Phase Definition Record: Three-Tier Input Data Objects Organization"
+      width="768" height="432">
+  </p>
+
+  <p><b>Table 4. End-to-End Mapping Between Phase Page 4, System (CSD), and MULTI Inputs/Outputs</b></p>
+  <table border="1" cellpadding="4" cellspacing="2" width="100%">
+    <tbody>
+      <tr>
+        <th>Tier / Stage</th>
+        <th>Phase Window Page 4 (<a href="gm_phase.html#PHASE_DOD_SORPMOD"><tt>gm_phase.html</tt></a>)</th>
+        <th>System &rarr; Surfaces (<a href="gems_scm.html#CSD_SCM_DATA"><tt>gems_scm.html</tt></a>)</th>
+        <th>MULTI / EqDemo Results (<a href="gems_scm.html#IPM_SCM_DATA_OUTPUT"><tt>gems_scm.html</tt></a>)</th>
+      </tr>
+      <tr>
+        <td><b>Phase &amp; Sorbent</b></td>
+        <td><tt>Ph_Ps[0]</tt>, <tt>DisPar[0]</tt> (<tt>A_s</tt>), <tt>Ph_nsi[0]</tt>, <tt>nEIl[0..3]</tt>
+          (<tt>Res3</tt>), <tt>kin_t[1]</tt>, <tt>Vpor[3]</tt></td>
+        <td><tt>Aalp_</tt>, <tt>Sigm_</tt></td>
+        <td><tt>Aalp</tt>, <tt>FWGTS</tt> (explicit/virtual sorbent mass), <tt>Falps</tt> (<tt>log SI</tt>)</td>
+      </tr>
+      <tr>
+        <td><b>Tier 1 (Domains)</b></td>
+        <td><tt>SCM_C[0..1]</tt>, <tt>MsDt[0..3]</tt>, <tt>Cap_t[0..3]</tt>, <tt>XfIEC[0..1]</tt></td>
+        <td><tt>SCMT_</tt>, <tt>MaSdt_</tt>, <tt>XcapA..C_</tt>, <tt>LocZf_</tt>, <tt>XfIEC_</tt></td>
+        <td><tt>Xfts</tt>, <tt>etaA..D</tt>, <tt>psiA..D</tt>, <tt>psiZ</tt>, <tt>capD</tt>, <tt>dlhA..Z</tt></td>
+      </tr>
+      <tr>
+        <td><b>Tier 2 (Site Types)</b></td>
+        <td><tt>FSI_t[0..3]</tt>, <tt>nIsoC[3]</tt> (<tt>nSiT</tt>)</td>
+        <td><tt>Nfsp_[][0..3]</tt></td>
+        <td>Site-balance capacities <tt>q<sub>C,t</sub></tt> &amp; competitive site totals</td>
+      </tr>
+      <tr>
+        <td><b>Tier 3 (Species)</b></td>
+        <td><tt>SAT_C[0..3]</tt>, <tt>MaSDj[0..3]</tt>, <tt>CDc[0..3]</tt>, <tt>xSmD</tt></td>
+        <td><tt>mDCC3</tt>, <tt>SATC_</tt>, <tt>MaSdj_</tt>, <tt>McdC_</tt>, <tt>xSMd_</tt></td>
+        <td><tt>CTerms</tt>, <tt>lnSACT</tt>, <tt>lnGamF</tt>, <tt>lnSAT</tt>, <tt>sati</tt></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p><b>Data-preservation safeguards:</b> (1) Existing calculated
+    <tt>SysEq</tt> records retain their own cached sorption parameters by default
+    (<tt>nEIl[3] = Res3 = 0</tt>); setting <tt>Res3 = 1</tt> in Phase Page 4 and
+    recomputing BCC/<tt>SysEq</tt> pushes Phase edits into <tt>System</tt> and
+    <tt>MULTI</tt> cleanly. (2) During <b>Phase Remake</b>, Tier 3 rows are
+    preserved automatically across 4th-key-field database overrides of
+    <tt>ReacDC</tt>/<tt>DComp</tt> species.
+  </p>
+
+  <hr style="width: 100%; height: 2px;">
+
+  <h2><a name="THEORY_SCM_GUIDE"></a>6. Numerical Robustness &amp; Practitioner Model Selection</h2>
+
+  <p>To converge smoothly at low ionic strength (<tt>I &le; 0.01 M</tt>) and near
+    monolayer site saturation, GEMS3K combines (a) coherent
+    Barzilai&ndash;Borwein potential relaxation across EIL planes, (b)
+    safeguarded Anderson Acceleration for <tt>PH_ADSSBEIL</tt> (<tt>'z'</tt>)
+    site-balance titrations, and (c) unrelaxed equilibrium restoration so
+    reopened <tt>SysEq</tt> records reproduce exact <tt>log SI</tt>
+    (<tt>Falps</tt>) and surface potentials.</p>
+
+  <p><b>Table 5. Practitioner Decision Matrix</b></p>
+  <table border="1" cellpadding="4" cellspacing="2" width="100%">
+    <tbody>
+      <tr>
+        <th>Geochemical Problem</th>
+        <th>Mode &amp; Class</th>
+        <th>Surface Domains &amp; Site Types</th>
+        <th>Recommended EIL &amp; SACT Options</th>
+      </tr>
+      <tr>
+        <td>Pure or dissolving (hydr)oxides (goethite, gibbsite, TiO<sub>2</sub>, SiO<sub>2</sub>), hydrothermal runs
+        </td>
+        <td align="center"><b>Mode A</b> (<tt>'x'</tt>)</td>
+        <td>1&ndash;3 crystal-face domains; 1pK<sub>A</sub> / 2pK<sub>A</sub> sites + carrier DC</td>
+        <td><tt>SC_3LM ('3')</tt>, <tt>SC_TLM ('T')</tt>, or <tt>SC_BSM ('S')</tt>; SACT
+          <tt>'C'</tt>/<tt>'M'</tt>/<tt>'Q'</tt>
+        </td>
+      </tr>
+      <tr>
+        <td>2:1 / 1:1 clays with basal exchange + reactive edge SCM (montmorillonite, illite)</td>
+        <td align="center"><b>Mode B</b> (<tt>'z'</tt>)</td>
+        <td>Domain 0: basal planar (<tt>XfIEC &lt; 0</tt>); Domain 1: weak/strong edges; Domain 2 (opt.): strong NEM
+          domain</td>
+        <td>Edge: <tt>SC_TCE ('E')</tt> or <tt>'T'</tt>/<tt>'3'</tt>; Basal: <tt>'N'</tt>; SACT disabled (<tt>'I'</tt>)
+        </td>
+      </tr>
+      <tr>
+        <td>Archival non-electrostatic Bradbury&ndash;Baeyens / MINSORB clay dataset</td>
+        <td align="center"><b>Mode C</b> (<tt>'q'</tt>, <tt>'i'</tt>)</td>
+        <td>Separate edge (<tt>'q'</tt>) &amp; ion-exchange (<tt>'i'</tt>) phases</td>
+        <td>Legacy ClaySor non-electrostatic (<tt>EIL = 0</tt>, <tt>SACT = 0</tt>)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <hr size="2" width="100%">
+  <p><tt><a href="index.html">To Contents</a> &nbsp;&nbsp;&nbsp;&nbsp;
+      <a href="gems_scm.html">To CSD/IPM Sorption User's Reference</a> &nbsp;&nbsp;&nbsp;&nbsp;
+      <a href="gm_phase.html#MWPAGE_4">To Phase Page 4</a> &nbsp;&nbsp;&nbsp;&nbsp;
+      <a href="g_about.html">About GEM-Selektor</a></tt></p>
+</body>
+
+</html>

@@ -5580,7 +5580,7 @@
                     {
                         "label": "nEIl",
                         "lenth": 6,
-                        "locus": "+n?i",
+                        "locus": "+n+i",
                         "maxM": 4,
                         "maxN": -1,
                         "type": "F_NUM"
@@ -9338,7 +9338,7 @@
                     {
                         "label": "SCMT_",
                         "lenth": "_phSCM",
-                        "locus": "+t-i",
+                        "locus": "+t+i",
                         "maxM": 1,
                         "maxN": 10,
                         "type": "F_CHECKBOX"
@@ -9442,7 +9442,7 @@
                     {
                         "label": "mDCC3",
                         "lenth": "vDCC",
-                        "locus": "-t-i",
+                        "locus": "-t+i",
                         "maxM": 1,
                         "maxN": 20,
                         "type": "F_CHECKBOX"

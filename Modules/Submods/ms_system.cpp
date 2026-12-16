@@ -1142,8 +1142,20 @@ void TSyst::sorption_data_load(TPhase *aPH, int kph) {
   // SCM Modernization: Tier 2: Surface site types FsiT[NSURFSITES=8][NFSIT=4]
   // -> Nfsp[mu.Fia][NSURFSITES=8][NFSIT=4]
   if (sy.PNfsp != S_OFF && sy.Nfsp) {
+    int eff_nSiT = aPH->php->nSiT;
+    if (aPH->php->FsiT) {
+      for (isi = 0; isi < NSURFSITES; isi++) {
+        const float den = aPH->php->FsiT[isi][FSIT_S_DENSITY];
+        const float cap = aPH->php->FsiT[isi][FSIT_S_CAPACITY];
+        if ((!IsFloatEmpty(den) && den > 0.0f) ||
+            (!IsFloatEmpty(cap) && cap > 0.0f)) {
+          if (isi + 1 > eff_nSiT)
+            eff_nSiT = isi + 1;
+        }
+      }
+    }
     for (isi = 0; isi < NSURFSITES; isi++) {
-      if (isi < aPH->php->nSiT && aPH->php->FsiT) {
+      if (isi < eff_nSiT && aPH->php->FsiT) {
         for (int c = 0; c < NFSIT; c++)
           sy.Nfsp[k][isi][c] = aPH->php->FsiT[isi][c];
       } else {

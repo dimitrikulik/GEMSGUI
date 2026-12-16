@@ -1022,6 +1022,7 @@ void TPhase::CalcPhaseRecord(/*bool getDCC*/) {
       };
       const int nSiteRows =
           std::min<int>(NSURFSITE, static_cast<int>(aObj[o_phfsit]->GetNS()));
+      int maxActiveSite = 0;
       for (int sit = 0; sit < nSiteRows; ++sit) {
         if (isZeroOrEmpty(php->FsiT[sit][FSIT_S_DENSITY]) &&
             isZeroOrEmpty(php->FsiT[sit][FSIT_S_CAPACITY])) {
@@ -1036,8 +1037,12 @@ void TPhase::CalcPhaseRecord(/*bool getDCC*/) {
             for (int ja = 0; ja < nXsmdRows; ++ja)
               php->XSMD[ja][sit] = CHAR_EMPTY;
           }
+        } else {
+          maxActiveSite = sit + 1;
         }
       }
+      if (maxActiveSite > php->nSiT)
+        php->nSiT = static_cast<short>(maxActiveSite);
     }
 
     // Check XSMD bonds belong to a single surface type and sync SATC[ja][0]

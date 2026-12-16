@@ -159,27 +159,27 @@
                         </item>
                         <item>
                           <property name="text">
-                            <string>z    Surface complexation with site balances &amp; EIL models (virtual sorbent, e.g. ClaySorEl)</string>
+                            <string>z    Surface complexation with site balances &amp; EIL models (virtual sorbent, e.g. ClaySorEl, no SACT)</string>
                           </property>
                         </item>
                         <item>
                           <property name="text">
-                            <string>q    Surface complexation with surface site balances (e.g. B&amp;B ClaySor)</string>
+                            <string>q    Surface complexation with surface site balances (legacy B&amp;B ClaySor, no SACT/EIL)</string>
                           </property>
                         </item>
                         <item>
                           <property name="text">
-                            <string>i    Permanent-charge ion-exchange phase with site balances (e.g. B&amp;B Clay)</string>
+                            <string>i    Ion exchange on permanent charge with site balances (legacy B&amp;B Clay, no SACT/EIL)</string>
                           </property>
                         </item>
                         <item>
                           <property name="text">
-                            <string>y    Polyelectrolyte (oligoelectrolyte), Donnan volume phase</string>
+                            <string>y    Colloidal poly-(oligo)electrolyte, Donnan volume / membrane phase (TBD)</string>
                           </property>
                         </item>
                         <item>
                           <property name="text">
-                            <string>x    Sorption phase (sorbent+sorbates) without site balances (solid carrier DC)</string>
+                            <string>x    Sorption phase (sorbent+sorbates) without site balances, with SACT &amp; EIL (solid carrier DC)</string>
                           </property>
                         </item>
                       </widget>
@@ -358,12 +358,12 @@
                         </item>
                         <item>
                           <property name="text">
-                            <string>A   Adsorption: EIL SCM with site mole balance or without it (SACT)</string>
+                            <string>A   Adsorption / Surface Complexation: EIL + SACT ('x') or Site-Balance EIL ('z')</string>
                           </property>
                         </item>
                         <item>
                           <property name="text">
-                            <string>X   Donnan volume polyelectrolyte (olygoelectrolyte) model TBD</string>
+                            <string>X   Ion exchange / Donnan volume polyelectrolyte model (reserved)</string>
                           </property>
                         </item>
                         <item>
@@ -532,7 +532,7 @@
                     <item>
                       <widget class="QLabel" name="SCM_codeLabel">
                         <property name="text">
-                          <string>Select a specific mixing rule, T corrections for EoS and activities, or EIL model for adsorption:</string>
+                          <string>Select a specific mixing rule, T corrections for EoS/Pitzer, or sorption model architecture (per-domain EIL models are set in SCM_C):</string>
                         </property>
                         <property name="alignment">
                           <set>Qt::AlignBottom</set>
@@ -546,42 +546,17 @@
                       <widget class="QComboBox" name="SCM_code">
                         <item>
                           <property name="text">
-                            <string>N    Default mixing rule or form of interaction parameter coefficients; NEM for adsorption</string>
+                            <string>N    Default mixing rule or form of interaction parameter coefficients</string>
                           </property>
                         </item>
                         <item>
                           <property name="text">
-                            <string>U    Undefined / not used EIL model for surface type (set up also in phase table)</string>
+                            <string>B    Adsorption ('A'): Site-mole-balance SCM (with EIL, no SACT, implicit sorbent mass &amp; SSA -&gt; class 'z')</string>
                           </property>
                         </item>
                         <item>
                           <property name="text">
-                            <string>D    Adsorption: EIL Double Diffuse-Layer model (DDLM)</string>
-                          </property>
-                        </item>
-                        <item>
-                          <property name="text">
-                            <string>C    Adsorption: EIL Constant-capacitance model (CCM)</string>
-                          </property>
-                        </item>
-                        <item>
-                          <property name="text">
-                            <string>S    Adsorption: EIL Basic Stern model (BSM)</string>
-                          </property>
-                        </item>
-                        <item>
-                          <property name="text">
-                            <string>T    Adsorption: EIL Triple-Layer model (TLM); Solutions: use T-dependent one-term binary interaction parameter kij</string>
-                          </property>
-                        </item>
-                        <item>
-                          <property name="text">
-                            <string>3    Adsorption: EIL Three-Layer model (3LM) for CD-MUSIC</string>
-                          </property>
-                        </item>
-                        <item>
-                          <property name="text">
-                            <string>4    Adsorption: EIL Four-layer model (4LM)</string>
+                            <string>E    Adsorption ('A'): Elemental-stoichiometry SCM (with SACT &amp; EIL, explicit sorbent carrier -&gt; class 'x')</string>
                           </property>
                         </item>
                         <item>
@@ -591,42 +566,42 @@
                         </item>
                         <item>
                           <property name="text">
-                            <string>5    Five-term Pitzer model parameter temperature dependence</string>
+                            <string>C    Constant one-term binary interaction parameter kij (EoS)</string>
                           </property>
                         </item>
                         <item>
                           <property name="text">
-                            <string>6    Six-term Pitzer model parameter temperature dependence</string>
+                            <string>T    Temperature-dependent one-term binary interaction parameter kij (Jaubert et al. 2005)</string>
                           </property>
                         </item>
                         <item>
                           <property name="text">
-                            <string>8    Eight-term Pitzer model parameters temperature dependence</string>
+                            <string>J    Lemmon-Jacobsen mixing rule (Lemmon and Jacobsen, 1999)</string>
+                          </property>
+                        </item>
+                        <item>
+                          <property name="text">
+                            <string>K    Kunz-Wagner mixing rule (Kunz and Wagner, 2007)</string>
+                          </property>
+                        </item>
+                        <item>
+                          <property name="text">
+                            <string>5    Five-term Pitzer model parameter temperature dependence (TOUGHREACT variant)</string>
+                          </property>
+                        </item>
+                        <item>
+                          <property name="text">
+                            <string>6    Six-term Pitzer model parameter temperature dependence (FREZCHEM variant)</string>
+                          </property>
+                        </item>
+                        <item>
+                          <property name="text">
+                            <string>8    Eight-term Pitzer model parameter temperature dependence</string>
                           </property>
                         </item>
                         <item>
                           <property name="text">
                             <string>R    Use CEF reciprocal non-ideality term in Berman multi-site ss model</string>
-                          </property>
-                        </item>
-                        <item>
-                          <property name="text">
-                            <string>B    Basic Stern model (BSM, legacy alias), obsolete</string>
-                          </property>
-                        </item>
-                        <item>
-                          <property name="text">
-                            <string>M   CD-MUSIC 3-layer model (legacy alias), obsolete</string>
-                          </property>
-                        </item>
-                        <item>
-                          <property name="text">
-                            <string>E    Extended TLM model (ETLM, legacy alias), obsolete</string>
-                          </property>
-                        </item>
-                        <item>
-                          <property name="text">
-                            <string>P    CCM with C = sqrt(IS)/alpha (legacy alias), obsolete</string>
                           </property>
                         </item>
                       </widget>
@@ -1177,7 +1152,7 @@
                     <item>
                       <widget class="QLabel" name="label_25">
                         <property name="text">
-                          <string>Select a type of kinetic rate model (reserved, default 'N'):</string>
+                          <string>Select a type of sorption/ion-exchange/polyelectrolyte isotherm model (reserved, default 'N'; active SACT codes are set per domain/species in SCM_C &amp; SAT_C):</string>
                         </property>
                       </widget>
                     </item>
@@ -1185,7 +1160,7 @@
                       <widget class="QComboBox" name="kin_t0">
                         <item>
                           <property name="text">
-                            <string>N</string>
+                            <string>N : Default (not defined; use SCM_C[1] &amp; SAT_C[1] for SACT)</string>
                           </property>
                         </item>
                       </widget>
@@ -1259,6 +1234,9 @@
                             <verstretch>0</verstretch>
                           </sizepolicy>
                         </property>
+                        <property name="maximum">
+                          <number>4</number>
+                        </property>
                       </widget>
                     </item>
                     <item row="0" column="1">
@@ -1269,7 +1247,11 @@
                       </widget>
                     </item>
                     <item row="1" column="0">
-                      <widget class="QSpinBox" name="nEIp"/>
+                      <widget class="QSpinBox" name="nEIp">
+                        <property name="maximum">
+                          <number>4</number>
+                        </property>
+                      </widget>
                     </item>
                     <item row="1" column="1">
                       <widget class="QLabel" name="label_16">
@@ -1279,7 +1261,11 @@
                       </widget>
                     </item>
                     <item row="2" column="0">
-                      <widget class="QSpinBox" name="nCDc"/>
+                      <widget class="QSpinBox" name="nCDc">
+                        <property name="maximum">
+                          <number>4</number>
+                        </property>
+                      </widget>
                     </item>
                     <item row="2" column="1">
                       <widget class="QLabel" name="label_17">
@@ -1289,7 +1275,11 @@
                       </widget>
                     </item>
                     <item row="3" column="0">
-                      <widget class="QSpinBox" name="nSiT"/>
+                      <widget class="QSpinBox" name="nSiT">
+                        <property name="maximum">
+                          <number>8</number>
+                        </property>
+                      </widget>
                     </item>
                     <item row="3" column="1">
                       <widget class="QLabel" name="label_22">
@@ -1299,7 +1289,11 @@
                       </widget>
                     </item>
                     <item row="4" column="0">
-                      <widget class="QSpinBox" name="nIsoC"/>
+                      <widget class="QSpinBox" name="nIsoC">
+                        <property name="maximum">
+                          <number>4</number>
+                        </property>
+                      </widget>
                     </item>
                     <item row="4" column="1">
                       <widget class="QLabel" name="label_28">
@@ -1309,7 +1303,11 @@
                       </widget>
                     </item>
                     <item row="5" column="0">
-                      <widget class="QSpinBox" name="nIsoS"/>
+                      <widget class="QSpinBox" name="nIsoS">
+                        <property name="maximum">
+                          <number>4</number>
+                        </property>
+                      </widget>
                     </item>
                     <item row="5" column="1">
                       <widget class="QLabel" name="label_30">
@@ -1319,7 +1317,11 @@
                       </widget>
                     </item>
                     <item row="6" column="0">
-                      <widget class="QSpinBox" name="mDe"/>
+                      <widget class="QSpinBox" name="mDe">
+                        <property name="maximum">
+                          <number>4</number>
+                        </property>
+                      </widget>
                     </item>
                     <item row="6" column="1">
                       <widget class="QLabel" name="label_31">

@@ -3,7 +3,7 @@
 
 <head>
   <meta name="GENERATOR" content="Mozilla/4.7 [en] (WinNT; I) [Netscape]">
-  <title>GEMS3 SCM Giudelines</title>
+  <title>GEMS3 SCM Guidelines</title>
 
 
 
@@ -22,7 +22,8 @@
   &nbsp;
   <h2>Extensions of CSD (System) and IPM (Multi) Submodules&nbsp;</h2>
 
-  <h2 style="">for Surface Complexation Models with/without Site Balances</h2>
+  <h2 style="">for Modernized Surface Complexation Models (Modes 1, 2, and 3)</h2>
+  <h2 style="">for Modernized Surface Complexation Models (Modes A, B, and C)</h2>
 
 
 
@@ -40,9 +41,21 @@
   <ul style="font-family: helvetica,arial,sans-serif;">
 
     <li>
-      <p><a href="#WHAT_IS_NEEDED">1. What is Needed to Run GEM Sorption
+      <p><a href="#WHAT_IS_NEEDED">1. Running GEMS Sorption
           (SCM) Models</a> </p>
     </li>
+    <ul>
+      <li>
+        <p><a href="#SCM_MODES">1.1. Three Sorption Modeling Modes (Modes 1, 2, and 3)</a></p>
+        <p><a href="#SCM_MODES">1.1. Three Sorption Modeling Modes (Modes A, B, and C)</a></p>
+      </li>
+      <li>
+        <p><a href="#SCM_WORKFLOW">1.2. Commonalities and Differences in Equilibria Workflows</a></p>
+      </li>
+      <li>
+        <p><a href="#SCM_EDIT_CHECK">1.3. Per-SysEq Edits, Phase Propagation (Res3), and Checking Results</a></p>
+      </li>
+    </ul>
     <li>
       <p><a href="#CSD_SCM_DATA">2. CSD (System) Submodule Input Data
           Objects</a></p>
@@ -73,53 +86,205 @@
 
   <br>
 
-  <h2><a name="WHAT_IS_NEEDED"></a>1. What is Needed to Run GEM Sorption (<a href="glossary.html#DT_SCM">SCM</a>) Models
+  <h2><a name="WHAT_IS_NEEDED"></a>1. Running GEMS Sorption (<a href="glossary.html#DT_SCM">SCM</a>)
+    Models
   </h2>
 
-  <br>
+  <p>
+    GEM Surface Complexation Models (SCM) are based on the modernized
+    multi-surface, multi-site "sorption phase" concept
+    (<tt>Domains → Site Types → Surface Species</tt>), which handles
+    up to four distinct surface domains (<tt>MNST = 4</tt>) and up to eight
+    site types (<tt>NSURFSITES = 8</tt>) per sorption phase inside a unified
+    Electrified Interfacial Layer (EIL) and Surface Activity Correction Term
+    (SACT) engine (see <a href="theory_scm.html"><tt>theory_scm.html</tt></a>
+    and <a href="gm_phase.html#PHASE_MODSORP"><tt>gm_phase.html</tt></a>). A more detailed and systematic description of
+    modernized GEMS approach to surface complexation modelling can be found in file "Modernized EIL and SACT corrections
+    in GEMS sorption models.pdf" provided in GEM-Selektor installation package (/Resources/doc/pdf folder).</p>
 
-  GEM Surface Complexation Models (SCM) are based on the "sorption phase"
-  concept, which combines a single- or multi-component condensed (solid)
-  sorbent with surface species assigned to one or more surface types
-  (domains) on the sorbent surface (more in <a href="theorscm.html"><tt>theorscm.html</tt></a>).<br>
+  <p>
+    In addition to standard GEM IPM bulk-composition inputs (see
+    <a href="gems_bcc.html"><tt>gems_bcc.html</tt></a> and
+    <a href="gems_sys.html"><tt>gems_sys.html</tt></a>), modernized sorption
+    models use dedicated Phase (<a href="gm_phase.html#MWPAGE_4">Page 4</a>) and
+    CSD/System (<a href="#CSD_SCM_DATA"><b>Surfaces</b> page</a>) inputs: positive
+    specific surface area (<a href="#Aalp_"><tt>Aalp_</tt></a>), domain area
+    fractions and optional clay-edge spillover constants
+    (<a href="#MaSdt_"><tt>MaSdt_</tt></a>), EIL and domain SACT selectors
+    (<a href="#SCMT_"><tt>SCMT_</tt></a>), Tier 2 site densities and capacities
+    (<a href="#Nfsp_"><tt>Nfsp_</tt></a>), Helmholtz capacitances and
+    <tt>f_zeta</tt> (<a href="#XcapA_"><tt>XcapA..C_</tt></a>,
+    <a href="#LocZf_"><tt>LocZf_</tt></a>), structural permanent charge
+    (<a href="#XfIEC_"><tt>XfIEC_</tt></a>), DC class codes
+    (<a href="#mDCC3"><tt>mDCC3</tt></a>), species SACT settings
+    (<a href="#SATC_"><tt>SATC_</tt></a>, <a href="#MaSdj_"><tt>MaSdj_</tt></a>),
+    plane charge distribution (<a href="#McdC_"><tt>McdC_</tt></a>), and
+    site-denticity vectors (<a href="#xSMd_"><tt>xSMd_</tt></a>).
+  </p>
 
-  &nbsp;<br>
+  <h3><a name="SCM_MODES"></a>1.1. Three Sorption Modeling Modes (Modes 1, 2, and 3)</h3>
+  <h3><a name="SCM_MODES"></a>1.1. Three Sorption Modeling Modes (Modes A, B, and C)</h3>
 
-  Therefore, in addition to "standard" GEM IPM input data (see <a href="gems_bcc.html"><tt>gems_bcc.html</tt></a> and <a
-    href="gems_sys.html"><tt>gems_sys.html</tt></a> manuals), some more
-  information must be provided. The most important is a significant
-  positive specific surface area (<a href="#Aalp_"><tt>Aalp_</tt></a>),
-  fraction of this area allocated to surface types (<a href="#MaSdt_"><tt>MaSdt_</tt></a>) and site-type densities (<a
-    href="#Nfsp_"><tt>Nfsp_</tt></a>),
-  choice of (non-)electrostatic EDL models to be applied on surface types
-  (<a href="#SCMT_"><tt>SCMT_</tt></a>), allocation of Dependent
-  Components to surface types (<a href="gm_project.html#mDCC"><tt>mDCC</tt></a>),
-  and setup of methods of SAT calculation (<a href="#SATC__0"><tt>SATC_</tt></a>)
-  with related maximum density parameters for surface species (<a href="#MaSdj_"><tt>MaSdj_</tt></a>) and/or surface
-  types (<a href="#MaSdt_"><tt>MaSdt_</tt></a>).&nbsp; The rest of input
-  parameters (e.g. capacitance densities) for sorption depends on the
-  choice of EDL model and the presence of permanent (structural) charge
-  in the sorbent. <br>
+  <p>Depending on the Phase class code (<a href="gm_phase.html#Ph_Ps_0"><tt>Ph_Ps[0]</tt></a>),
+    every sorption phase in a GEMS project runs in one of three workflows:</p>
 
-  <br>
+  <table border="1" cellpadding="4" cellspacing="2" width="100%">
+    <tbody>
+      <tr>
+        <th>Mode (Alias)</th>
+        <th>Mode</th>
+        <th>Phase Class Code</th>
+        <th>Sorbent Carrier &amp; Site Balances</th>
+        <th>Standard-State Scale</th>
+        <th>Active Corrections</th>
+        <th>Primary Use Cases</th>
+      </tr>
+      <tr>
+        <td><b>Mode 1</b><br>(Mode A)</td>
+        <td><b>Mode A</b></td>
+        <td align="center"><tt>'x'</tt> (<tt>PH_SORPTION</tt>)<br><tt>'y'</tt> (<tt>PH_POLYEL</tt>)</td>
+        <td>Explicit solid/polymer carrier DC (<tt>PhDCC = 'Q','P','R'</tt> or
+          <tt>'M','I'</tt>) in bulk recipe; no site <tt>IComp</tt>s
+        </td>
+        <td>Asymmetric (universal reference density <tt>12.044 nm<sup>-2</sup></tt>)</td>
+        <td><b>SACT</b> + full <b>EIL</b> suite (<tt>'N','C','D','S','T','3','4','E'</tt>)</td>
+        <td>(Hydr)oxides (goethite, gibbsite), dissolving/precipitating host minerals, non-Langmuir / QCA / Frumkin
+          isotherms, hydrothermal runs (up to 300 &deg;C)</td>
+      </tr>
+      <tr>
+        <td><b>Mode 2</b><br>(Mode B)</td>
+        <td><b>Mode B</b></td>
+        <td align="center"><tt>'z'</tt> (<tt>PH_ADSSBEIL</tt>)</td>
+        <td>Persistent site <tt>IComp</tt>s in bulk recipe; no carrier DC
+          needed (virtual mass <a href="#FWGTS"><tt>FWGTS</tt></a> derived from
+          <a href="#Nfsp_"><tt>Nfsp_</tt></a>, <a href="#Aalp_"><tt>Aalp_</tt></a>,
+          <a href="#MaSdt_"><tt>MaSdt_</tt></a>)
+        </td>
+        <td>Symmetric site mole fraction (direct LMA <tt>log K</tt> transfer)</td>
+        <td>Full <b>EIL</b> suite (incl. <tt>XfIEC_</tt> &amp; <tt>SC_TCE 'E'</tt>);
+          <b>SACT disabled</b> (<tt>'I'</tt>)
+        </td>
+        <td>2:1 &amp; 1:1 clays (<tt>ClaySorEl</tt>, montmorillonite, illite) combining basal ion exchange, weak/strong
+          edge EIL, and clay-edge spillover</td>
+      </tr>
+      <tr>
+        <td><b>Mode 3</b><br>(Mode C)</td>
+        <td><b>Mode C</b></td>
+        <td align="center"><tt>'q'</tt> (<tt>PH_ADSORPT</tt>)<br><tt>'i'</tt> (<tt>PH_IONEX</tt>)</td>
+        <td>Persistent site or exchanger <tt>IComp</tt>s in bulk recipe; no
+          carrier DC and no SSA required</td>
+        <td>Symmetric mole / eq fraction</td>
+        <td>Competitively balanced by stoichiometry; <b>EIL = 0</b>, <b>SACT = 0</b></td>
+        <td>Legacy non-electrostatic <tt>ClaySor</tt> &amp; <tt>MINSORB</tt>
+          projects (preserved bit-identically; upgrade to Mode 2 by switching
+          projects (preserved bit-identically; upgrade to Mode B by switching
+          <tt>Ph_Ps[0] &rarr; 'z'</tt>)
+        </td>
+      </tr>
+    </tbody>
+  </table>
 
-  (to be extended)<br>
+  <h3><a name="SCM_WORKFLOW"></a>1.2. Commonalities and Differences in Equilibria Workflows</h3>
 
-  <br>
+  <p align="center">
+    <img src="SCM-Modeling-Workflow.png" alt="End-to-end GEMSGUI, GEMS3K, and xGEMS sorption modeling workflow"
+      width="768" height="250">
+  </p>
 
-  <br>
+  <p><b>Common steps across Modes 1, 2, and 3:</b> Define <tt>IComp</tt>,
+  <p><b>Common steps across Modes A, B, and C:</b> Define <tt>IComp</tt>,
+    <tt>DComp</tt>/<tt>ReacDC</tt>, and <tt>Phase</tt> records &rarr; include the
+    sorption phase in the <tt>Project</tt> (<tt>RMULTS</tt>) &rarr; set bulk
+    composition and sorption inputs in <tt>System</tt> (<b>BCC</b> / <b>Surfaces</b>
+    page) &rarr; run <tt>SysEq</tt> or <tt>Process</tt> equilibrium calculation
+    &rarr; inspect calculated amounts, surface potentials, and phase stability on
+    <tt>EqDemo</tt> (<b>Sorption</b> page) and <tt>MULTI</tt>.
+  </p>
 
-  <br>
+  <ul>
+    <li><b>Mode 1 (<tt>'x'</tt>, <tt>'y'</tt>) specifics:</b> Include a positive
+    <li><b>Mode A (<tt>'x'</tt>, <tt>'y'</tt>) specifics:</b> Include a positive
+      molar amount of the solid sorbent carrier DC in the bulk composition
+      (<tt>BCC</tt>) and supply <tt>Aalp_ &gt; 0.001 m<sup>2</sup>/g</tt>. Both
+      Coulombic (<a href="#CTerms"><tt>CTerms</tt></a>) and SACT
+      (<a href="#lnSACT"><tt>lnSACT</tt></a>, <a href="#lnGamF"><tt>lnGamF</tt></a>)
+      corrections are computed, and the active sorbent mass
+      <a href="#FWGTS"><tt>FWGTS</tt></a> updates dynamically if the carrier
+      dissolves or precipitates.
+    </li>
+    <li><b>Mode 2 (<tt>'z'</tt>) specifics:</b> Supply persistent site
+    <li><b>Mode B (<tt>'z'</tt>) specifics:</b> Supply persistent site
+      <tt>IComp</tt> moles in the bulk composition (no solid carrier DC in the
+      phase), enter <tt>Aalp_ &gt; 0.001 m<sup>2</sup>/g</tt>, populate Tier 1
+      <a href="#SCMT_"><tt>SCMT_</tt></a>/<a href="#MaSdt_"><tt>MaSdt_</tt></a>
+      and Tier 2 <a href="#Nfsp_"><tt>Nfsp_</tt></a>, and keep SACT codes set
+      to <tt>'I'</tt> in both <tt>SCMT_[][1]</tt> and <tt>SATC_[][1]</tt>.
+      GEMS computes virtual sorbent mass <a href="#FWGTS"><tt>FWGTS</tt></a>
+      from active site inventories unless overridden via Phase
+      <a href="gm_phase.html#Vpor_3"><tt>Vpor[3]</tt></a> (<tt>MsorI &gt; 0</tt>);
+      EIL (<tt>CTerms</tt>) is active and <tt>lnSACT = lnGamF = 0</tt>.
+    </li>
+    <li><b>Mode 3 (<tt>'q'</tt>, <tt>'i'</tt>) specifics:</b> Only persistent
+    <li><b>Mode C (<tt>'q'</tt>, <tt>'i'</tt>) specifics:</b> Only persistent
+      site <tt>IComp</tt>s, stoichiometric <tt>DComp</tt>/<tt>ReacDC</tt> species,
+      and the phase class code (<tt>'q'</tt> or <tt>'i'</tt>) are needed. All
+      EIL and SACT routines are bypassed (<tt>psiA..Z = 0</tt>, <tt>CTerms = 0</tt>,
+      <tt>lnSACT = 0</tt>).
+    </li>
+  </ul>
+
+  <h3><a name="SCM_EDIT_CHECK"></a>1.3. Per-SysEq Edits, Phase Propagation (<tt>Res3</tt>), and Checking Results</h3>
+
+  <ul>
+    <li><b>SysEq-specific tuning (advanced users):</b> Any Tier 1 or Tier 2 table
+      shown in Chapter 2 (<a href="#Aalp_"><tt>Aalp_</tt></a>,
+      <a href="#SCMT_"><tt>SCMT_</tt></a>, <a href="#MaSdt_"><tt>MaSdt_</tt></a>,
+      <a href="#XcapA_"><tt>XcapA..C_</tt></a>, <a href="#LocZf_"><tt>LocZf_</tt></a>,
+      <a href="#XfIEC_"><tt>XfIEC_</tt></a>, <a href="#Nfsp_"><tt>Nfsp_</tt></a>)
+      or species-level <a href="#SATC_"><tt>SATC_</tt></a>,
+      <a href="#MaSdj_"><tt>MaSdj_</tt></a>, <a href="#McdC_"><tt>McdC_</tt></a>,
+      <a href="#xSMd_"><tt>xSMd_</tt></a> can be adjusted on the <b>System &rarr;
+        Surfaces</b> page for the current system and saved into its <tt>SysEq</tt>
+      record without modifying the Phase definition.
+    </li>
+    <li><b>Propagating updated Phase Page 4 parameters:</b> By default
+      (<a href="gm_phase.html#nEIl_3"><tt>nEIl[3]</tt></a> = <tt>Res3 = 0</tt>),
+      reopening or recalculating existing <tt>SysEq</tt> records preserves their
+      cached parameters for reproducibility. After changing parameters on
+      <a href="gm_phase.html#MWPAGE_4">Phase Page 4</a>, set <tt>nEIl[3] = 1</tt>,
+      save the Phase record, and run <b>Calculate BCC</b> / <b>Calculate SysEq</b>
+      (or Process) so updated parameters propagate into <tt>System</tt> and
+      <tt>MULTI</tt>; then reset <tt>nEIl[3] = 0</tt>.
+    </li>
+    <li><b>Checking equilibrium sorption outputs:</b> Inspect calculated quantities on
+      <tt>EqDemo &rarr; Sorption</tt> and in Section 3.2 below: sorbent mass
+      <a href="#FWGTS"><tt>FWGTS</tt></a>, domain species totals
+      <a href="#Xfts"><tt>Xfts</tt></a>, plane charges
+      <a href="#etaA"><tt>etaA..D</tt></a>, interfacial and zeta potentials
+      <a href="#psiA"><tt>psiA..D</tt></a> and <a href="#psiZ"><tt>psiZ</tt></a>,
+      diffuse capacitance <a href="#capD"><tt>capD</tt></a> and layer
+      thicknesses <a href="#dlhA"><tt>dlhA..Z</tt></a>, plus species activity
+      terms <a href="#CTerms"><tt>CTerms</tt></a>,
+      <a href="#lnSACT"><tt>lnSACT</tt></a>, and
+      <a href="#lnGamF"><tt>lnGamF</tt></a>. Phase stability (<tt>log SI</tt> /
+      <tt>Falps</tt>) is restored automatically on reopening saved <tt>SysEq</tt>
+      records. For mathematical equations and parameter conventions, see
+      <a href="theory_scm.html"><tt>theory_scm.html</tt></a>.
+    </li>
+  </ul>
+
+
+
 
   <hr size="2" width="100%">
   <h2><a name="CSD_SCM_DATA"></a>2. CSD (System) Submodule Input Data
     Objects</h2>
 
-  These input data objects are provided in addition to the main input
-  data described in the <a href="gems_bcc.html"><tt>gems_bcc.html</tt></a>
-  manual. <br>
-
-  <br>
+  <p>These input data objects are provided in addition to the main input
+    data described in the <a href="gems_bcc.html"><tt>gems_bcc.html</tt></a>
+    manual. They can be edited and retained in the current SysEq record if the switch for forced update is not activated
+    in the respective Phase record, in which case the values for this given phase and its DCs will be updated from the
+    Phase record content upon "Calculate BCC" command.</p>
 
   <dl>
 
@@ -127,7 +292,7 @@
       Specific surface area of phases A<sub>S</sub>, m2/g</dt>
     <dd>&nbsp;&nbsp;</dd>
     <dd>Non-zero specific surface area is treated in GEMS as an
-      additional thermodynamic factor of state related to the phase. <br>
+      additional thermodynamic factor of state related to each phase. <br>
     </dd>
     <dd>A<sub>S</sub> &gt; 0.001 m2/g&nbsp; must be given for any sorption phase. <br>
     </dd>
@@ -200,11 +365,13 @@
       species: individual SACT code { L C M Q 1 2 3 4 F R P f B W N I }</dt>
     <dd>&nbsp;&nbsp;</dd>
     <dd>Classifier of <a href="g_useref.html#SACT_CODES">methods of calculation</a>
-      of the <a href="glossary.html#DT_SACT">surface activity coefficient terms</a>
-      (SACT) separately for each surface species (DC). Use <tt>L</tt> for competitive
-      Langmuir SACT, or <tt>I</tt>/<tt>N</tt> when SACT is disabled (e.g., for sorbent
-      end-members or site-balance models). Copied from Phase definitions and editable
-      per SysEq record.</dd>
+      of the surface activity coefficient terms
+      (SACT) separately for each surface species (DC). Use <tt>C</tt>/<tt>M</tt>
+      for competitive Langmuir, <tt>L</tt> (or legacy alias <tt>N</tt>) for
+      non-competitive Langmuir, or <tt>I</tt> (<tt>SACT_INDEF</tt>) when SACT is
+      disabled (mandatory for sorbent end-members and for Mode 2/3 site-balance
+      disabled (mandatory for sorbent end-members and for Mode B/C site-balance
+      models). Copied from Phase definitions and editable per SysEq record.</dd>
     <dd>&nbsp;<br>
     </dd>
     <dt> <a name="SATC__2"></a><b><big><tt><big>SATC_[][2]</big> - </tt></big></b>Allocation
@@ -415,33 +582,25 @@
       solvent, reserved</dd>
     <dd>&nbsp; <br>
     </dd>
-    <dd><br>
-    </dd>
-    <dd>&nbsp;<br>
-    </dd>
   </dl>
 
-  &nbsp;
-  <hr size="2" width="100%"><br>
 
   <h2><a name="IPM_SCM_DATA"></a>3. IPM (Multi) Submodule Data for
     Sorption Models</h2>
 
-  &nbsp;<br>
 
   <h3><a name="IPM_SCM_DATA_INPUT"></a>3.1. Input Data Objects</h3>
 
-  These input data objects are provided in addition to the main IPM input
-  data described in the <a href="gems_sys.html"><tt>gems_sys.html</tt></a>
-  manual. <br>
-
-  <br>
+  <p>These not editable input data objects are provided for user's reference. The values were propagated from System
+    level input
+    data described above in <a href="#CSD_SCM_DATA">chapter 2 of this <tt>gems_scm.html</tt> manual</a>.
+  </p>
 
   <dl>
 
     <dt> <a name="Aalp"></a><big><b><big><tt>Aalp</tt></big></b></big>
       -
-      Specific surface area of phases Av, m2/g</dt>
+      Specific surface area SSA of phases Av, m2/g</dt>
     <dd>&nbsp;&nbsp; <br>
     </dd>
     <dd>Non-zero specific surface area is treated in GEMS as an
@@ -450,7 +609,8 @@
     <dd>must be given for any sorption phase.&nbsp;</dd>
     <dd>&nbsp; <br>
     </dd>
-    <dd>The Av values are copied into the IPM problem structure from
+    <dd>The Av values form a vector for all phases involved in equilibrium calculation, they are propagated into the IPM
+      problem structure from
       the <a href="#Aalp_"><tt>Aalp_</tt></a> data object. </dd>
   </dl>
 
@@ -461,10 +621,10 @@
       surface energy of solid-aqueous interface, J/m2</dt>
     <dd>&nbsp; <br>
     </dd>
-    <dd> The values of specific surface energy of solid-water interface
-      are&nbsp;copied into the IPM problem structure from the &nbsp;first
+    <dd> The values of specific surface energy of solid-water interface for all phases are&nbsp;copied into the IPM
+      problem structure from the &nbsp;first
       column of <a href="gems_scm.html#Sigm_"><tt>Sigm_</tt></a> data
-      object.&nbsp;</dd>
+      object. Default is 0.0.</dd>
     <dd>&nbsp; <br>
     </dd>
     <dd>&nbsp; &nbsp;</dd>
@@ -483,7 +643,7 @@
       - Inner capacitance density parameter C1 (TLM, 3LM, 4LM, BSM, CCM) for surface
       types, F/m<sup>2</sup></dt>
     <dd>
-      <p>Inner capacitance density C1 <tt>[FIa][MNST=4]</tt> copied from the
+      <p>Inner capacitance density C1 <tt>[FIa][MNST=4]</tt>&nbsp;forming a row per sorption phase are copied from the
         <a href="#XcapA_"><tt>XcapA_</tt></a> matrix.
       </p>
     </dd>
@@ -491,38 +651,40 @@
       - Outer capacitance density parameter C2 (TLM, 3LM, 4LM) for surface types,
       F/m<sup>2</sup></dt>
     <dd>
-      <p>Outer capacitance density C2 <tt>[FIa][MNST=4]</tt> copied from the
+      <p>Outer capacitance density C2 <tt>[FIa][MNST=4]</tt> forming a row per sorption phase are copied from the
         <a href="#XcapB_"><tt>XcapB_</tt></a> matrix.
       </p>
     </dd>
     <dt> <a name="capC"></a><big><b><big><tt>capC</tt></big></b></big>&nbsp;
-      - Outer capacitance density parameter C3 of anionic C EDL layer in 4LM,
+      - Outer capacitance density parameter C3 of anionic C EDL layer in 4LM for surface types,
       F/m<sup>2</sup></dt>
     <dd>
-      <p>Third-layer capacitance density C3 <tt>[FIa][MNST=4]</tt> copied from
+      <p>Third-layer capacitance density C3 <tt>[FIa][MNST=4]</tt>&nbsp;forming a row per sorption phase&nbsp;are copied
+        from
         the <a href="#XcapC_"><tt>XcapC_</tt></a> matrix.</p>
     </dd>
     <dt> <a name="locZf"></a><big><b><big><tt>locZf</tt></big></b></big>&nbsp;
-      - Fraction of Debye length to locate slip plane for zeta-potential</dt>
+      - Fraction of Debye length to locate slip plane for zeta-potential for surface types</dt>
     <dd>
-      <p>Dimensionless slip-plane location factor <tt>f_zeta</tt> <tt>[FIa][MNST=4]</tt>
-        copied from the <a href="#LocZf_"><tt>LocZf_</tt></a> matrix.</p>
+      <p>Dimensionless slip-plane location factor <tt>f_zeta</tt> <tt>[FIa][MNST=4]</tt>&nbsp;forming a row per sorption
+        phase&nbsp;copied from the <a href="#LocZf_"><tt>LocZf_</tt></a> matrix.</p>
     </dd>
     <dt> <a name="etaF"></a><b><big><tt><big>etaF</big> </tt></big></b>-&nbsp;
       Permanent surface charge density (1/nm<sup>2</sup>) and IEC (eq/kg)
       <tt>[FIa][MNST=4][2]</tt>
     </dt>
     <dd>
-      <p>Permanent surface charge density (<tt>[0]</tt>, 1/nm<sup>2</sup>) and
-        ion-exchange capacity (<tt>[1]</tt>, eq/kg) per surface type copied from
+      <p>[0] column: Permanent surface charge density (1/nm<sup>2</sup>) and [1] column Ion-exchange capacity (eq/kg)
+        per surface type, are copied per phase from
         <a href="#XfIEC_"><tt>XfIEC_</tt></a>.
       </p>
     </dd>
     <dt> <a name="SCM"></a><big><b><big><tt>SCM</tt></big></b></big> -
       Classifier of SCM EDL models applied on surface types <tt>[FIa][MNST=4][2]</tt></dt>
     <dd>
-      <p>EIL model codes (<tt>{ 4 3 T S D C E U N }</tt>) and domain SACT codes
-        copied from <a href="#SCMT_"><tt>SCMT_</tt></a>.</p>
+      <p><tt>[0]</tt>&nbsp;column: Classifier of EIL models applied to surface domains/types&nbsp;<tt>{ 4 3 T S D C E U
+          N }</tt>;<br><tt>[1]</tt>&nbsp;column: Common isotherm (SACT) codes for surface types/domains&nbsp;<tt>{ L C M
+          Q 1 2 3 4 F R P f B W I },&nbsp;</tt>copied per phase from <a href="#SCMT_"><tt>SCMT_</tt></a>.</p>
     </dd>
   </dl>
 
@@ -532,8 +694,8 @@
         name="nfsp_3"></a><big><b><big><tt>nfsp</tt></big></b></big>&nbsp;
       &nbsp;- Surface site type parameters <tt>[FIa][NSURFSITES=8][NFSIT=4]</tt></dt>
     <dd>
-      <p>Site density (1/nm<sup>2</sup>), capacity (mol/kg sorbent), surface
-        type index (<tt>0..3</tt>), and reserved field copied from
+      <p>[0] column: Site density (1/nm<sup>2</sup>), [1] column: Site capacity (mol/kg sorbent), [2] column: Surface
+        domain (type) index (<tt>0..3</tt>), and column [3]: Reserved field, copied per phase from
         <a href="#Nfsp_"><tt>Nfsp_</tt></a>.
       </p>
     </dd>
@@ -543,9 +705,9 @@
       <tt>[FIa][MNST=4][NMSDT=4]</tt>
     </dt>
     <dd>
-      <p>Per surface type: <tt>[0]</tt> fraction of sorbent surface area;
-        <tt>[1..3]</tt> Tournassat clay-edge parameters <tt>A1, A2, A3</tt>, copied
-        from <a href="#MaSdt_"><tt>MaSdt_</tt></a>.
+      <p>Per surface type: <tt>[0] column:</tt>&nbsp;Fraction of this domain area in total sorbent surface area;
+        <tt>[1..3]</tt>&nbsp;columns: Tournassat clay-edge charge spillover parameters <tt>A1, A2, A3</tt>, copied per
+        phase from <a href="#MaSdt_"><tt>MaSdt_</tt></a>.
       </p>
     </dd>
   </dl>
@@ -556,25 +718,26 @@
       Classifier of methods of SAT calculations { L C M Q 1 2 3 4 F R P f B W I }</dt>
     <dd>
       <p>Individual <a href="glossary.html#DT_SACT">SACT</a> codes copied for
-        each sorption species (<tt>[Lads]</tt>) from <a href="#SATC__1"><tt>SATC_[][1]</tt></a>.</p>
+        each sorption species (<tt>[Lads]</tt>) in blocks per phase from <a href="#SATC__1"><tt>SATC_[][1]</tt></a>.</p>
     </dd>
     <dt> <a name="masdj"></a><a name="masdj_0"></a><a name="masdj_1"></a><a name="masdj_2"></a><a
         name="masdj_3"></a><b><big><tt><big>masdj</big> </tt></big></b>&nbsp;<b><big><tt>-</tt></big></b>
-      Parameters of surface species for activity correction terms <tt>[Lads][4]</tt></dt>
+      Parameters of surface species for surface activity correction (SACT) terms <tt>[Lads][4]</tt></dt>
     <dd>
-      <p>Copied from <a href="#MaSdj__0"><tt>MaSdj_</tt></a>: <tt>[0]</tt> complete
-        coverage density (1/nm<sup>2</sup>); <tt>[1..3]</tt> SACT isotherm
-        parameters 1..3.</p>
+      <p>Copied in blocks per sorption phase from <a href="#MaSdj__0"><tt>MaSdj_</tt></a>:
+        column&nbsp;<tt>[0]:</tt>&nbsp;individual complete
+        coverage density (1/nm<sup>2</sup>);&nbsp; columns&nbsp;<tt>[1..3]</tt> SACT isotherm
+        parameters 1..3 (default 0 )</p>
     </dd>
     <dt> <a name="DCnam3"></a><b><big><tt>DCnam3</tt></big></b> - List of DC
       names involved in sorption phases only <tt>[Lads]</tt></dt>
     <dd>
-      <p>Names of dependent components belonging to sorption phases.</p>
+      <p>Names of dependent components (species) in blocks belonging to sorption phases.</p>
     </dd>
     <dt> <a name="PHnam3"></a><b><big><tt>PHnam3</tt></big></b> - List of
       names of sorption phases in the system <tt>[FIa]</tt></dt>
     <dd>
-      <p>Names of active sorption phases (<tt>'i','q','x','y','z'</tt>).</p>
+      <p>Names of active sorption phases of class (<tt>'i','q','x','y','z'</tt>).</p>
     </dd>
     <dt> <a name="DCC3"></a><b><big><tt>DCC3</tt></big></b> - Classifier of
       Dependent Components in sorption phases <tt>[Lads]</tt></dt>
@@ -584,62 +747,66 @@
     <dt> <a name="SorMc"></a><b><big><tt>SorMc</tt></big></b> - Phase-related
       kinetics and sorption model parameters <tt>[FIs][16]</tt></dt>
     <dd>
-      <p>Collected phase-level sorption and kinetics control parameters.</p>
+      <p>Collected phase-level sorption and kinetics control parameters. TBD in future TSorpMod class.</p>
     </dd>
     <dt> <a name="LsESmo"></a><b><big><tt>LsESmo</tt></big></b> - EIL model
       dimensions per phase <tt>[FIs][4]</tt></dt>
     <dd>
       <p>Per multicomponent phase: number of EIL layers, EIL params per layer,
-        CD coefficients per DC, reserved.</p>
+        CD coefficients per DC, TBD in future TSorpMod class.</p>
     </dd>
     <dt> <a name="LsISmo"></a><b><big><tt>LsISmo</tt></big></b> - Isotherm
       and site dimensions per phase <tt>[FIs][4]</tt></dt>
     <dd>
       <p>Per multicomponent phase: number of surface sites, isotherm coeffs per
-        site, isotherm coeffs per DC, max denticity of DC.</p>
+        site, isotherm coeffs per DC, max denticity of DC. TBD in future TSorpMod class.</p>
     </dd>
     <dt> <a name="xSMd"></a><b><big><tt>xSMd</tt></big></b> - Denticity of
       surface species per surface site <tt>[Lads][8]</tt></dt>
     <dd>
-      <p>Denticity matrix copied from <a href="#xSMd_"><tt>xSmD_</tt></a>.</p>
+      <p>Denticity (number of bonds) of each surface species per surface site type (<tt>0..7</tt>).&nbsp;&nbsp;Copied in
+        blocks of rows per phase DCs from <a href="#xSMd_"><tt>xSmD_</tt></a>.</p>
     </dd>
     <dt> <a name="mCDc"></a><b><big><tt>mCDc</tt></big></b> - Charges of
       surface species DC allocated to EIL planes <tt>[Lads][4]</tt></dt>
     <dd>
-      <p>Per-formula charges on A(0), B(1), C(2) planes and charge balance
-        copied from <a href="#McdC_"><tt>McdC_</tt></a>.</p>
+      <p>Per-formula charges on [0] A(0), [1] B(1), [2] C(2) planes and [3] charge balance
+        copied in blocks of rows per phase DCs from <a href="#McdC_"><tt>McdC_</tt></a>.</p>
     </dd>
     <dt> <a name="EImc"></a><b><big><tt>EImc</tt></big></b> - Collected EIL
       model coefficients</dt>
     <dd>
-      <p>Packed EIL parameter coefficients indexed via <a href="#LsESmo"><tt>LsESmo</tt></a>.</p>
+      <p>Packed EIL parameter coefficients indexed via <a href="#LsESmo"><tt>LsESmo</tt></a>. TBD in future TSorpMod
+        class.</p>
     </dd>
     <dt> <a name="IsoPc"></a><b><big><tt>IsoPc</tt></big></b> - Collected
       isotherm coefficients per DC</dt>
     <dd>
-      <p>Packed per-DC isotherm parameters indexed via <a href="#LsISmo"><tt>LsISmo</tt></a>.</p>
+      <p>Packed per-DC isotherm parameters indexed via <a href="#LsISmo"><tt>LsISmo</tt></a>. TBD in future TSorpMod
+        class.</p>
     </dd>
     <dt> <a name="IsoSc"></a><b><big><tt>IsoSc</tt></big></b> - Collected
       isotherm coefficients per site</dt>
     <dd>
-      <p>Packed per-site isotherm parameters indexed via <a href="#LsISmo"><tt>LsISmo</tt></a>.</p>
+      <p>Packed per-site isotherm parameters indexed via <a href="#LsISmo"><tt>LsISmo</tt></a>. TBD in future TSorpMod
+        class.</p>
     </dd>
     <dt> <a name="IsoCt"></a><b><big><tt>IsoCt</tt></big></b> - Collected
       isotherm and SATC codes for surface site types</dt>
     <dd>
-      <p>Packed per-site isotherm/SACT control codes indexed via <a href="#LsISmo"><tt>LsISmo</tt></a>.</p>
+      <p>Packed per-site isotherm/SACT control codes indexed via <a href="#LsISmo"><tt>LsISmo</tt></a>. TBD in future
+        TSorpMod class.</p>
     </dd>
   </dl>
 
-  <h3><a name="IPM_SCM_DATA_OUTPUT"></a>3.2. Output Data Objects</h3>
+  <h3><a name="IPM_SCM_DATA_OUTPUT"></a>3.2. Output Data Objects for Sorption Phases</h3>
 
-  <br>
 
-  These output data objects are provided in addition to the main IPM
-  output data described in the <a href="gems_sys.html"><tt>gems_sys.html</tt></a>
-  manual. <br>
-
-  &nbsp; &nbsp;<br>
+  <p>These output data objects contain results of equilibrium calculations for sorption phases of Modes 1, 2, and 3.
+  <p>These output data objects contain results of equilibrium calculations for sorption phases of Modes A, B, and C.
+    These calculations and their results are summarized in <a href="#WHAT_IS_NEEDED">chapter 1 of this
+      <tt>gems_scm.html</tt> manual</a>
+    and in <a href="theory_scm.html"><tt>theory_scm.html</tt></a>.</p>
 
   <dl>
 
@@ -650,87 +817,98 @@
         and surface domain (<tt>[FIa][MNST=4]</tt>).</p>
     </dd>
     <dt> <a name="FWGTS"></a><big><big><b><tt>FWGTS</tt></b></big></big> -
-      Mass (g) of sorbent implicit in site-balance-based SCM phase <tt>[FIs]</tt></dt>
+      Mass (g) of sorbent implicit in Mode 2 (site-balance-based) SCM phase or explicit in Mode 1 SCM
+      Mass (g) of sorbent implicit in Mode B (site-balance-based) SCM phase or explicit in Mode A SCM
+      phase <tt>[FIs]</tt></dt>
     <dd>
-      <p>Implicit sorbent mass (in grams) used in site-balance-based sorption
-        models (<tt>'q','z'</tt>).</p>
+      <p>Implicit or explicit sorbent mass (in grams) used along with SSA and fraction of domain area in calculations of
+        site-, species- and charge densities per unit area in sorption
+        models (<tt>'x','y','z'</tt>).</p>
     </dd>
     <dt><a name="etaA"></a><b><big><tt><big>etaA</big> </tt></big></b>-
-      Total surface charge on 0 EIL plane (sorbent surface), moles (eq)</dt>
+      Total surface charge on 0 EIL plane (sorbent surface) per domain, moles (eq)</dt>
     <dd>
-      <p>Calculated total surface charge on the 0 (A) plane per surface type
-        (<tt>[FIa][MNST=4]</tt>), converted to charge density for
-        <a href="#psiA"><tt>psiA</tt></a>.
+      <p>Calculated total surface charge on the 0 (A) plane per surface domain (type)&nbsp; (<tt>[FIa][MNST=4]</tt>), to
+        be converted to charge density in C/m2 for subsequent calculations of electrostatic potentials e.g.&nbsp;<a
+          href="#psiA"><tt>psiA</tt></a>.
       </p>
     </dd>
     <dt> <a name="etaB"></a><b><big><tt><big>etaB</big> </tt></big></b>-
-      Total surface charge on 1 (beta) EIL plane (CD, 4L, TL), moles (eq)</dt>
+      Total surface charge on 1 (beta) EIL plane (CD, 4L, TL) per surface domain, moles (eq)</dt>
     <dd>
-      <p>Calculated total surface charge on the 1 (B / beta) plane per surface
-        type (<tt>[FIa][MNST=4]</tt>).</p>
+      <p>Calculated total surface charge on the 1 (B / beta) plane per surface domain (type) (<tt>[FIa][MNST=4]</tt>) to
+        be converted to charge density in C/m2 for subsequent calculations of electrostatic potentials.</p>
     </dd>
     <dt> <a name="etaC"></a><b><big><tt><big>etaC</big> </tt></big></b>-
       Total surface charge on 2 (gamma) EIL plane (4L outer-sphere), moles (eq)</dt>
     <dd>
       <p>Calculated total surface charge on the 2 (C / gamma) plane per surface
-        type (<tt>[FIa][MNST=4]</tt>).</p>
+        type (<tt>[FIa][MNST=4]</tt>) to be converted to charge density in C/m2 for subsequent calculations of
+        electrostatic potentials.</p>
     </dd>
     <dt> <a name="etaD"></a><b><big><tt><big>etaD</big> </tt></big></b>-
       Total counter-charge on 3 (d) EIL plane (diffuse layer head), moles (eq)</dt>
     <dd>
-      <p>Diffuse-layer counter-charge balance on the d-plane per surface type
-        (<tt>[FIa][MNST=4]</tt>).</p>
+      <p>Diffuse-layer counter-charge on the d-plane per surface type
+        (<tt>[FIa][MNST=4]</tt>), usually computed via charge balance against etaA, etaB and etaC charges.</p>
     </dd>
     <dt><a name="psiA"></a><big><b><tt><big>psiA</big> </tt></b></big>-
-      Relative electrostatic potential on zero EIL plane A (sorbent surface), V</dt>
+      Relative electrostatic potential on zero EIL plane A (sorbent surface), V (all EIL models except NEM)</dt>
     <dd>
       <p>Calculated potential on the 0 (A) plane per surface type
-        (<tt>[FIa][MNST=4]</tt>).</p>
+        (<tt>[FIa][MNST=4]</tt>) according to chosen EIL model.</p>
     </dd>
     <dt> <a name="psiB"></a><b><big><tt><big>psiB</big> </tt></big></b>-
       Relative electrostatic potential on beta EIL plane B (outer-sphere TLM, 3LM, 4LM), V</dt>
     <dd>
       <p>Calculated potential on the 1 (B / beta) plane per surface type
-        (<tt>[FIa][MNST=4]</tt>).</p>
+        (<tt>[FIa][MNST=4]</tt>) according to chosen EIL model.</p>
     </dd>
     <dt> <a name="psiC"></a><b><big><tt><big>psiC</big> </tt></big></b>-
       Relative electrostatic potential on gamma EIL plane C (outer-sphere 4LM), V</dt>
     <dd>
       <p>Calculated potential on the 2 (C / gamma) plane per surface type in 4LM
-        (<tt>[FIa][MNST=4]</tt>).</p>
+        (<tt>[FIa][MNST=4]</tt>) according to chosen EIL model.</p>
     </dd>
     <dt> <a name="psiD"></a><b><big><tt><big>psiD</big> </tt></big></b>-
       Relative electrostatic potential on diffuse layer head EIL d-plane D, V</dt>
     <dd>
       <p>Calculated diffuse-layer head potential on the d-plane per surface type
-        (<tt>[FIa][MNST=4]</tt>).</p>
+        (<tt>[FIa][MNST=4]</tt>) according to chosen EIL model.</p>
     </dd>
     <dt> <a name="psiZ"></a><b><big><tt><big>psiZ</big> </tt></big></b>-
       Relative electrostatic zeta potential on EIL slip plane Z, V</dt>
     <dd>
       <p>Calculated electrokinetic zeta potential at the slip plane located by
-        <a href="#locZf"><tt>locZf</tt></a> (<tt>[FIa][MNST=4]</tt>).
+        <a href="#locZf"><tt>locZf</tt></a> (<tt>[FIa][MNST=4]</tt>) (except NEM and CCM).
       </p>
     </dd>
     <dt> <a name="lnSACT"></a><b><big><tt><big>lnSACT</big> </tt></big></b>-
-      ln isotherm-specific SACT for surface species <tt>[Ls]</tt></dt>
+      ln of isotherm-specific SACT for surface species <tt>[Ls]</tt></dt>
     <dd>
-      <p>Natural logarithm of isotherm-specific surface activity correction term.</p>
+      <p>Natural logarithm of isotherm-specific surface activity corrections SACT, seek for surface species after
+        species of other solution phases. For sorption phases of Mode 1 only (without site mole balances).</p>
+      species of other solution phases. For sorption phases of Mode A only (without site mole balances).</p>
     </dd>
     <dt> <a name="lnGamF"></a><b><big><tt><big>lnGamF</big> </tt></big></b>-
       Frumkin or BET non-electrostatic activity coefficients <tt>[Ls]</tt></dt>
     <dd>
-      <p>Natural logarithm of non-electrostatic Frumkin/FFG/BET activity terms.</p>
+      <p>Natural logarithm of non-electrostatic Frumkin/FFG/BET activity terms, seek for surface species after species
+        of other solution phases. For sorption phases of Mode 1 only (without site mole balances)</p>
+      of other solution phases. For sorption phases of Mode A only (without site mole balances)</p>
     </dd>
     <dt> <a name="CTerms"></a><b><big><tt><big>CTerms</big> </tt></big></b>-
       Coulombic terms (electrostatic activity coefficients) <tt>[Ls]</tt></dt>
     <dd>
-      <p>Electrostatic (Coulombic Boltzmann) activity correction terms computed
-        from EIL potentials and <a href="#mCDc"><tt>mCDc</tt></a>.</p>
+      <p>Electrostatic (Coulomb or Boltzmann) activity corrections for surface species, computed
+        from EIL potentials and charge distributions for surface species&nbsp;<a href="#mCDc"><tt>mCDc</tt></a>. For
+        sorption phases of Mode 1 and Mode 2 with EIL models on surface domains. Seek for surface species after species
+        sorption phases of Mode A and Mode B with EIL models on surface domains. Seek for surface species after species
+        of other solution phases.</p>
     </dd>
   </dl>
 
-  <h3><a name="IPM_SCM_DATA_WORK"></a>3.3. Work Data Objects</h3>
+  <h3><a name="IPM_SCM_DATA_WORK"></a>3.3. Other Output and Work Data Objects</h3>
 
   <dl>
 
@@ -746,23 +924,23 @@
         for main DC / unused).</p>
     </dd>
     <dt> <a name="sati_2"></a><b><big><tt>sati[2]</tt></big></b> -
-      Primary surface site type index bound to this surface species { 0 ... 7 }</dt>
+      Number of different site types bound to this surface species { 1 ... 4 }</dt>
     <dd>
-      <p>First bound surface site type index (<tt>0..7</tt>) derived from
+      <p>Number of different site types bound to this surface species or generic denticity (1<tt>..4</tt>) derived from
         <a href="#xSMd"><tt>xSMd</tt></a>.
       </p>
     </dd>
     <dt> <a name="sati_3"></a><b><big><tt>sati[3]</tt></big></b> -
-      Index of farthest occupied EIL plane { 0 1 2 }</dt>
+      Index of farthest occupied EIL plane { 0 1 2 3 }</dt>
     <dd>
-      <p>Highest non-zero EIL plane index (<tt>0</tt>=A, <tt>1</tt>=B, <tt>2</tt>=C)
+      <p>Highest non-zero EIL plane index (<tt>0</tt>=A, <tt>1</tt>=B, <tt>2</tt>=C, 3=d)
         determined from <a href="#mCDc"><tt>mCDc</tt></a>.</p>
     </dd>
     <dt> <a name="lnSAT"></a><b><tt>lnSAT</tt></b> - ln of surface
       activity coefficient terms for surface species <tt>[Lads][4]</tt></dt>
     <dd>
-      <p>Per surface species: <tt>[0]</tt> <tt>lnGam</tt>, <tt>[1]</tt> <tt>lnSACT</tt>,
-        <tt>[2]</tt> <tt>lnExpF</tt>, <tt>[3]</tt> <tt>lnCoul</tt>.
+      <p>Per surface species in row: col.<tt>[0]</tt> <tt>lnGam</tt>,&nbsp; col.<tt>[1]</tt> <tt>lnSACT</tt>,&nbsp;
+        col.<tt>[2]</tt> <tt>lnExpF</tt>, col.<tt>[3]</tt> <tt>lnCoul</tt>.
       </p>
     </dd>
   </dl>
@@ -772,44 +950,50 @@
     <dt> <a name="capD"></a><b><tt>capD </tt></b>- Calculated integral capacitance
       density of the EIL diffuse layer, F/m<sup>2</sup> <tt>[FIa][MNST=4]</tt></dt>
     <dd>
-      <p>Diffuse-layer differential capacitance density evaluated from surface charge
+      <p>Diffuse-layer differential capacitance density per surface domain, evaluated from surface charge
         density <tt>sigmad</tt>, ionic strength <tt>I</tt>, and selected effective valency
         mode (<tt>z_eff</tt> or exact multi-ion Grahame solver).</p>
     </dd>
     <dt> <a name="dlhA"></a><b><tt>dlhA </tt></b>- Effective thickness of 0-1 A EIL
       layer, nm <tt>[FIa][MNST=4]</tt></dt>
     <dd>
-      <p>Nominal inner Helmholtz capacitance thickness
-        <tt>d_01 = eps_0 * eps_stern / C_1 * 1e9</tt> (with nominal
-        <tt>eps_stern = 10.0</tt>) for 4LM, 3LM, TLM, TCE, and BSM (0-d); 0 in CCM/DDL/NEM.</p>
+      <p>Nominal inner Helmholtz capacitance thickness per surface domain&nbsp;<tt>d_01 = eps_0 * eps_stern / C_1 *
+          1e9</tt> (with nominal
+        <tt>eps_stern = 10.0</tt>) for 4LM, 3LM, TLM, TCE, and BSM (0-d); 0 in CCM/DDL/NEM.
+      </p>
     </dd>
     <dt> <a name="dlhB"></a><b><tt>dlhB </tt></b>- Effective thickness of 0-2 B EIL
       layer, nm <tt>[FIa][MNST=4]</tt></dt>
     <dd>
-      <p>Cumulative Helmholtz thickness from the 0-plane to the 2-plane (in 4LM,
-        <tt>d_01 + d_12</tt>; in 3LM/TLM/TCE/BSM, coincident with <tt>dlhC</tt>; 0 in CCM/DDL/NEM).</p>
+      <p>Cumulative Helmholtz thickness from the 0-plane to the 2-plane per surface domain (in 4LM,
+        <tt>d_01 + d_12</tt>; in 3LM/TLM/TCE/BSM, coincident with <tt>dlhC</tt>; 0 in CCM/DDL/NEM).
+      </p>
     </dd>
     <dt> <a name="dlhC"></a><b><tt>dlhC </tt></b>- Effective thickness of 0-d C EIL
       layer, nm <tt>[FIa][MNST=4]</tt></dt>
     <dd>
-      <p>Cumulative compact Stern-layer thickness from the 0-plane to the d-plane
+      <p>Cumulative compact Stern-layer thickness per surface domain from the 0-plane to the d-plane
         across active inner/outer Helmholtz layers (and <tt>d_01</tt> in CCM); 0 in DDL/NEM.</p>
     </dd>
-    <dt> <a name="dlhD"></a><b><tt>dlhD </tt></b>- Effective thickness of diffuse layer, nm
-      <tt>[FIa][MNST=4]</tt></dt>
+    <dt> <a name="dlhD"></a><b><tt>dlhD </tt></b>- Effective thickness of diffuse layer, nm per surface
+      domain&nbsp;<tt>[FIa][MNST=4]</tt>
+    </dt>
     <dd>
       <p>Nonlinear Poisson-Boltzmann anion-exclusion diffuse thickness
         <tt>d_ex = 2 * kappa^-1 * [1 - exp(-z_eff * F * |psi_d| / (2 * R * T))]</tt> (in nm)
         for charged diffuse layers, falling back to the Debye screening length
-        <tt>kappa^-1</tt> near the PZC or in NEM/CCM.</p>
+        <tt>kappa^-1</tt> near the PZC or in NEM/CCM.
+      </p>
     </dd>
-    <dt> <a name="dlhZ"></a><b><tt>dlhZ </tt></b>- Effective thickness of 0-slipplane layer, nm
-      <tt>[FIa][MNST=4]</tt></dt>
+    <dt> <a name="dlhZ"></a><b><tt>dlhZ </tt></b>- Effective thickness of 0-slipplane layer, nm per surface
+      domain&nbsp;<tt>[FIa][MNST=4]</tt>
+    </dt>
     <dd>
       <p>Cumulative 0-to-slip-plane distance <tt>dlhC + f_zeta * kappa^-1</tt> (in nm)
         measured from the 0-plane across the Stern layers plus the electrokinetic shear offset
         <tt>x_slip</tt> (reduced to <tt>dlhC</tt> in NEM/CCM) for evaluating zeta potential
-        <a href="#psiZ"><tt>psiZ</tt></a>.</p>
+        <a href="#psiZ"><tt>psiZ</tt></a>.
+      </p>
     </dd>
   </dl>
 

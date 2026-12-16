@@ -169,6 +169,13 @@
       <file>GtDemoRecordKeyDialog1.png</file>
       <file>Help.png</file>
       <file>MissingICsConflictWarning.png</file>
+      <file>Phase-Sorption-EIL-Modes.jpg</file>
+      <file>Phase-Sorption-EIL-Potential-Decay.jpg</file>
+      <file>Phase-Sorption-ModeA.png</file>
+      <file>Phase-Sorption-ModeB.png</file>
+      <file>Phase-Sorption-ModeC.png</file>
+      <file>Phase-Sorption-SACT-Isotherms.jpg</file>
+      <file>Phase-Three-Tier-Sorption.png</file>
       <file>PlotCumulativeMode.png</file>
       <file>PreferencesDialog.png</file>
       <file>ProcessRecordKeyDialog1.png</file>
@@ -186,6 +193,9 @@
       <file>RTParmWizard-ItemsSelectionStep.png</file>
       <file>RunBCC.png</file>
       <file>RunIPM.png</file>
+      <file>SCM-Concept-Hierarchy.png</file>
+      <file>SCM-Modeling-Workflow.png</file>
+      <file>SCM-TCE-Clay-Spillover.png</file>
       <file>Screen-Calcite-Col-BC-0000.png</file>
       <file>Screen-Calcite-Column-0001.png</file>
       <file>SetCompos.png</file>
