@@ -219,6 +219,7 @@ private:
 
   void multi_sys_dc();
   void multi_sys_ph();
+  void copy_phase_sormc(double *sor_mc, long int k, const float *asur_ptr) const;
   void ph_sur_param(int k);
   void ph_sur_site_type_assign(int k, int jb, int je, int car_l[], int car_c,
                                int Cjs);

@@ -551,9 +551,9 @@
       <tr>
         <td><b>Phase &amp; Sorbent</b></td>
         <td><tt>Ph_Ps[0]</tt>, <tt>DisPar[0]</tt> (<tt>A_s</tt>), <tt>Ph_nsi[0]</tt>, <tt>nEIl[0..3]</tt>
-          (<tt>Res3</tt>), <tt>kin_t[1]</tt>, <tt>Vpor[3]</tt></td>
-        <td><tt>Aalp_</tt>, <tt>Sigm_</tt></td>
-        <td><tt>Aalp</tt>, <tt>FWGTS</tt> (explicit/virtual sorbent mass), <tt>Falps</tt> (<tt>log SI</tt>)</td>
+          (<tt>Res3</tt>), <tt>kin_t[1]</tt>, <tt>Vpor[2..3]</tt>, <tt>psdC[3]</tt></td>
+        <td><tt>Aalp_</tt>, <tt>Sigm_</tt> (plus <tt>SorMc</tt> loaded from Phase)</td>
+        <td><tt>Aalp</tt>, <tt>FWGTS</tt> (explicit/virtual sorbent mass), <tt>SorMc</tt>, <tt>Falps</tt> (<tt>log SI</tt>)</td>
       </tr>
       <tr>
         <td><b>Tier 1 (Domains)</b></td>
@@ -575,6 +575,18 @@
       </tr>
     </tbody>
   </table>
+
+  <p><b>Pore-confined Donnan volume coupling (<tt>W-18</tt>, <tt>calc_donnan_thickness_nm()</tt>):</b>
+    In compacted systems with high solid-to-water ratios, setting Phase Page 4
+    <a href="gm_phase.html#Vpor_2"><tt>Vpor[2]</tt></a> = <tt>f_Don_max &gt; 0</tt>
+    (<tt>SorMc[k][10]</tt>, default <tt>1.0</tt>; <tt>0</tt> disables) caps the
+    diffuse/Donnan layer thickness <a href="gems_scm.html#dlhD"><tt>dlhD</tt></a>
+    (displayed in <tt>EqDemo &rarr; Eq&amp;Surf</tt> and <tt>MULTI</tt>) at
+    <tt>f_Don_max * V_w / A_dom</tt>. Setting <a href="gm_phase.html#psdC_3"><tt>psdC[3]</tt></a>
+    = <tt>n_Debye &gt; 0</tt> (<tt>SorMc[k][15]</tt>, e.g. <tt>2.0</tt>) selects
+    the Donnan thickness <tt>d_Don = min(n_Debye * &kappa;<sup>-1</sup>, f_Don_max * V_w / A_dom)</tt> (nm),
+    from which <tt>Process</tt> scripts can obtain <tt>V_Don = FWGTS[k] * Aalp[k] * MaSdt_[ka][ist][0] * dlhD[ka][ist] * 1e-9</tt> (m<sup>3</sup>).
+  </p>
 
   <p><b>Data-preservation safeguards:</b> (1) Existing calculated
     <tt>SysEq</tt> records retain their own cached sorption parameters by default

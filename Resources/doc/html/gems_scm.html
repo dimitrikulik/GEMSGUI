@@ -168,7 +168,6 @@
           edge EIL, and clay-edge spillover</td>
       </tr>
       <tr>
-        <td><b>Mode 3</b><br>(Mode C)</td>
         <td><b>Mode C</b></td>
         <td align="center"><tt>'q'</tt> (<tt>PH_ADSORPT</tt>)<br><tt>'i'</tt> (<tt>PH_IONEX</tt>)</td>
         <td>Persistent site or exchanger <tt>IComp</tt>s in bulk recipe; no
@@ -176,7 +175,6 @@
         <td>Symmetric mole / eq fraction</td>
         <td>Competitively balanced by stoichiometry; <b>EIL = 0</b>, <b>SACT = 0</b></td>
         <td>Legacy non-electrostatic <tt>ClaySor</tt> &amp; <tt>MINSORB</tt>
-          projects (preserved bit-identically; upgrade to Mode 2 by switching
           projects (preserved bit-identically; upgrade to Mode B by switching
           <tt>Ph_Ps[0] &rarr; 'z'</tt>)
         </td>
@@ -191,7 +189,6 @@
       width="768" height="250">
   </p>
 
-  <p><b>Common steps across Modes 1, 2, and 3:</b> Define <tt>IComp</tt>,
   <p><b>Common steps across Modes A, B, and C:</b> Define <tt>IComp</tt>,
     <tt>DComp</tt>/<tt>ReacDC</tt>, and <tt>Phase</tt> records &rarr; include the
     sorption phase in the <tt>Project</tt> (<tt>RMULTS</tt>) &rarr; set bulk
@@ -202,7 +199,6 @@
   </p>
 
   <ul>
-    <li><b>Mode 1 (<tt>'x'</tt>, <tt>'y'</tt>) specifics:</b> Include a positive
     <li><b>Mode A (<tt>'x'</tt>, <tt>'y'</tt>) specifics:</b> Include a positive
       molar amount of the solid sorbent carrier DC in the bulk composition
       (<tt>BCC</tt>) and supply <tt>Aalp_ &gt; 0.001 m<sup>2</sup>/g</tt>. Both
@@ -212,7 +208,6 @@
       <a href="#FWGTS"><tt>FWGTS</tt></a> updates dynamically if the carrier
       dissolves or precipitates.
     </li>
-    <li><b>Mode 2 (<tt>'z'</tt>) specifics:</b> Supply persistent site
     <li><b>Mode B (<tt>'z'</tt>) specifics:</b> Supply persistent site
       <tt>IComp</tt> moles in the bulk composition (no solid carrier DC in the
       phase), enter <tt>Aalp_ &gt; 0.001 m<sup>2</sup>/g</tt>, populate Tier 1
@@ -224,7 +219,6 @@
       <a href="gm_phase.html#Vpor_3"><tt>Vpor[3]</tt></a> (<tt>MsorI &gt; 0</tt>);
       EIL (<tt>CTerms</tt>) is active and <tt>lnSACT = lnGamF = 0</tt>.
     </li>
-    <li><b>Mode 3 (<tt>'q'</tt>, <tt>'i'</tt>) specifics:</b> Only persistent
     <li><b>Mode C (<tt>'q'</tt>, <tt>'i'</tt>) specifics:</b> Only persistent
       site <tt>IComp</tt>s, stoichiometric <tt>DComp</tt>/<tt>ReacDC</tt> species,
       and the phase class code (<tt>'q'</tt> or <tt>'i'</tt>) are needed. All
@@ -270,6 +264,23 @@
       <tt>Falps</tt>) is restored automatically on reopening saved <tt>SysEq</tt>
       records. For mathematical equations and parameter conventions, see
       <a href="theory_scm.html"><tt>theory_scm.html</tt></a>.
+    </li>
+    <li><b>Optional pore-confined Donnan volume coupling (<tt>W-18</tt>,
+      <tt>calc_donnan_thickness_nm()</tt>):</b> On
+      <a href="gm_phase.html#MWPAGE_4">Phase Page 4</a> (bottom auxiliary strip),
+      set <a href="gm_phase.html#Vpor_2"><tt>Vpor[2]</tt></a> (<tt>f_Don_max &gt; 0</tt>,
+      default <tt>1.0</tt>; <tt>0</tt> disables) and optionally
+      <a href="gm_phase.html#psdC_3"><tt>psdC[3]</tt></a> (<tt>n_Debye &gt; 0</tt>,
+      e.g. <tt>2.0</tt>; <tt>0</tt> caps PB <tt>d_ex</tt> directly), save the
+      Phase record, and recalculate the system (BCC/<tt>SysEq</tt> or
+      <tt>Process</tt>; set <tt>nEIl[3] = 1</tt> first if reloading existing
+      cached <tt>SysEq</tt> records, though <a href="#SorMc"><tt>SorMc</tt></a>
+      always reloads from the Phase record on <tt>SysEq</tt> calculation).
+      Read the resulting diffuse/Donnan thickness <a href="#dlhD"><tt>dlhD</tt></a>
+      (nm per domain) on <tt>EqDemo &rarr; Eq&amp;Surf</tt> or in <tt>MULTI</tt>
+      (<tt>o_wo_xdld</tt>). To obtain the Donnan volume <tt>V_Don</tt> (m<sup>3</sup>)
+      in <tt>Process</tt>/<tt>GTDemo</tt> math scripts, evaluate
+      <tt>FWGTS[k] * Aalp[k] * MaSdt_[ka][ist][0] * dlhD[ka][ist] * 1e-9</tt>.
     </li>
   </ul>
 
@@ -747,7 +758,14 @@
     <dt> <a name="SorMc"></a><b><big><tt>SorMc</tt></big></b> - Phase-related
       kinetics and sorption model parameters <tt>[FIs][16]</tt></dt>
     <dd>
-      <p>Collected phase-level sorption and kinetics control parameters. TBD in future TSorpMod class.</p>
+      <p>Array of 16 scalar floats per multicomponent phase copied directly from
+        the Phase record (<tt>Asur..fRes2</tt>). In particular, slot
+        <tt>SorMc[k][10]</tt> receives <a href="gm_phase.html#Vpor_2"><tt>Vpor[2]</tt></a>
+        (<tt>f_Don_max</tt>, default <tt>1.0</tt>) and slot <tt>SorMc[k][15]</tt>
+        receives <a href="gm_phase.html#psdC_3"><tt>psdC[3]</tt></a>
+        (<tt>n_Debye</tt>, default <tt>0.0</tt>) to control optional pore-confined
+        Donnan thickness evaluation (<tt>calc_donnan_thickness_nm()</tt>) into
+        <a href="#dlhD"><tt>dlhD</tt></a>.</p>
     </dd>
     <dt> <a name="LsESmo"></a><b><big><tt>LsESmo</tt></big></b> - EIL model
       dimensions per phase <tt>[FIs][4]</tt></dt>
@@ -802,7 +820,6 @@
   <h3><a name="IPM_SCM_DATA_OUTPUT"></a>3.2. Output Data Objects for Sorption Phases</h3>
 
 
-  <p>These output data objects contain results of equilibrium calculations for sorption phases of Modes 1, 2, and 3.
   <p>These output data objects contain results of equilibrium calculations for sorption phases of Modes A, B, and C.
     These calculations and their results are summarized in <a href="#WHAT_IS_NEEDED">chapter 1 of this
       <tt>gems_scm.html</tt> manual</a>
@@ -817,7 +834,6 @@
         and surface domain (<tt>[FIa][MNST=4]</tt>).</p>
     </dd>
     <dt> <a name="FWGTS"></a><big><big><b><tt>FWGTS</tt></b></big></big> -
-      Mass (g) of sorbent implicit in Mode 2 (site-balance-based) SCM phase or explicit in Mode 1 SCM
       Mass (g) of sorbent implicit in Mode B (site-balance-based) SCM phase or explicit in Mode A SCM
       phase <tt>[FIs]</tt></dt>
     <dd>
@@ -887,22 +903,19 @@
       ln of isotherm-specific SACT for surface species <tt>[Ls]</tt></dt>
     <dd>
       <p>Natural logarithm of isotherm-specific surface activity corrections SACT, seek for surface species after
-        species of other solution phases. For sorption phases of Mode 1 only (without site mole balances).</p>
-      species of other solution phases. For sorption phases of Mode A only (without site mole balances).</p>
+        species of other solution phases. For sorption phases of Mode A only (without site mole balances).</p>
     </dd>
     <dt> <a name="lnGamF"></a><b><big><tt><big>lnGamF</big> </tt></big></b>-
       Frumkin or BET non-electrostatic activity coefficients <tt>[Ls]</tt></dt>
     <dd>
       <p>Natural logarithm of non-electrostatic Frumkin/FFG/BET activity terms, seek for surface species after species
-        of other solution phases. For sorption phases of Mode 1 only (without site mole balances)</p>
-      of other solution phases. For sorption phases of Mode A only (without site mole balances)</p>
+        of other solution phases. For sorption phases of Mode A only (without site mole balances)</p>
     </dd>
     <dt> <a name="CTerms"></a><b><big><tt><big>CTerms</big> </tt></big></b>-
       Coulombic terms (electrostatic activity coefficients) <tt>[Ls]</tt></dt>
     <dd>
       <p>Electrostatic (Coulomb or Boltzmann) activity corrections for surface species, computed
         from EIL potentials and charge distributions for surface species&nbsp;<a href="#mCDc"><tt>mCDc</tt></a>. For
-        sorption phases of Mode 1 and Mode 2 with EIL models on surface domains. Seek for surface species after species
         sorption phases of Mode A and Mode B with EIL models on surface domains. Seek for surface species after species
         of other solution phases.</p>
     </dd>
@@ -975,14 +988,25 @@
       <p>Cumulative compact Stern-layer thickness per surface domain from the 0-plane to the d-plane
         across active inner/outer Helmholtz layers (and <tt>d_01</tt> in CCM); 0 in DDL/NEM.</p>
     </dd>
-    <dt> <a name="dlhD"></a><b><tt>dlhD </tt></b>- Effective thickness of diffuse layer, nm per surface
+    <dt> <a name="dlhD"></a><b><tt>dlhD </tt></b>- Effective thickness of diffuse / Donnan layer, nm per surface
       domain&nbsp;<tt>[FIa][MNST=4]</tt>
     </dt>
     <dd>
-      <p>Nonlinear Poisson-Boltzmann anion-exclusion diffuse thickness
+      <p>Displayed on <tt>EqDemo &rarr; Eq&amp;Surf</tt> and in <tt>MULTI</tt>. By
+        default (<a href="gm_phase.html#psdC_3"><tt>psdC[3]</tt></a> = 0), equals
+        the nonlinear Poisson&ndash;Boltzmann anion-exclusion diffuse thickness
         <tt>d_ex = 2 * kappa^-1 * [1 - exp(-z_eff * F * |psi_d| / (2 * R * T))]</tt> (in nm)
-        for charged diffuse layers, falling back to the Debye screening length
-        <tt>kappa^-1</tt> near the PZC or in NEM/CCM.
+        for charged diffuse layers (falling back to the Debye screening length
+        <tt>kappa^-1</tt> near the PZC or in NEM/CCM), capped by
+        <tt>f_Don_max * V_w / A_dom</tt> when <a href="gm_phase.html#Vpor_2"><tt>Vpor[2]</tt></a>
+        (<tt>f_Don_max</tt>, copied into <a href="#SorMc"><tt>SorMc[k][10]</tt></a>)
+        &gt; 0 in diffuse-layer EIL modes (all except <tt>NEM</tt> and <tt>CCM</tt>).
+        When both <tt>Vpor[2] &gt; 0</tt> and <tt>psdC[3] = n_Debye &gt; 0</tt>
+        (<a href="#SorMc"><tt>SorMc[k][15]</tt></a>, e.g. <tt>2.0</tt>),
+        <tt>dlhD</tt> reports the pore-confined Donnan layer thickness
+        <tt>d_Don = min(n_Debye * kappa^-1, f_Don_max * V_w / A_dom)</tt> (nm).
+        The corresponding domain Donnan volume (m<sup>3</sup>) is
+        <tt>V_Don = A_dom * dlhD * 1e-9</tt> with <tt>A_dom = FWGTS[k] * Aalp[k] * f_SA</tt> (m<sup>2</sup>).
       </p>
     </dd>
     <dt> <a name="dlhZ"></a><b><tt>dlhZ </tt></b>- Effective thickness of 0-slipplane layer, nm per surface

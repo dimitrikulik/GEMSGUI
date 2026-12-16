@@ -2556,9 +2556,11 @@
       (<tt>kin_t[0]</tt> reserved; <a href="#kin_t_1"><tt>kin_t[1]</tt></a>
       diffuse-layer <tt>z_eff</tt> / Grahame EDL solver mode
       <tt>{ N 4 3 2 1 C G }</tt>), <a href="#Vpor"><tt>Vpor[0..3]</tt></a>
-      (including <a href="#Vpor_3"><tt>Vpor[3]</tt></a> = <tt>MsorI</tt>
-      implicit sorbent mass), and <a href="#psdC"><tt>psdC[0..3]</tt></a>
-      (permanent surface/Donnan charge densities and IEC).
+      (including <a href="#Vpor_2"><tt>Vpor[2]</tt></a> = Donnan pore-water
+      fraction cap <tt>f_Don_max</tt> and <a href="#Vpor_3"><tt>Vpor[3]</tt></a>
+      = <tt>MsorI</tt> implicit sorbent mass), and <a href="#psdC"><tt>psdC[0..3]</tt></a>
+      (permanent surface/Donnan charge densities, IEC, and <a href="#psdC_3"><tt>psdC[3]</tt></a>
+      = Donnan Debye multiplier <tt>n_Debye</tt>).
     </li>
   </ul>
   <p>Comment/header rows (<tt>eimLl</tt>, <tt>eimPl</tt>, <tt>smcSl</tt>,
@@ -4709,7 +4711,16 @@
       <p><tt>Vpor[0]</tt>: Specific pore volume of (carrier) phase, m<sup>3</sup>/g (default 0);<br>
         <tt>Vpor[1]</tt>: Fraction of surface area of the sorbent (ref. in <tt>lPh</tt>) occupied by this surface tile
         (default 1);<br>
-        <tt>Vpor[2]</tt>: Fraction of phase pore volume occupied by this Donnan electrolyte (default 1);<br>
+        <tt>Vpor[2]</tt> (<tt>fPV &rarr; SorMc[k*16+10]</tt>): Maximum pore-water
+        volume fraction <tt>f_Don_max</tt> (default <tt>1</tt>) used by optional
+        <tt>W-18</tt> pore-confined Donnan volume coupling
+        (<tt>calc_donnan_thickness_nm()</tt>): caps the diffuse-layer / Donnan
+        thickness <a href="gems_scm.html#dlhD"><tt>dlhD</tt></a> at
+        <tt>f_Don_max * V_w / A_dom</tt> (except in <tt>SC_NEM</tt> and <tt>SC_CCM</tt>).
+        Setting <tt>Vpor[2] = 0</tt> disables pore confinement and reports pure
+        Poisson&ndash;Boltzmann <tt>d_ex</tt>; <tt>Vpor[2] &gt; 0</tt> (e.g.
+        <tt>0.25</tt> or default <tt>1.0</tt>) prevents diffuse/Donnan volume
+        <tt>V_Don = A_dom * dlhD * 1e-9</tt> from exceeding <tt>f_Don_max * V_w</tt>;<br>
         <tt>Vpor[3]</tt> (<tt>MsorI</tt>): Implicit sorbent mass (g) in site-balance-based sorption phase (default 0).
         In <b>Mode B</b> (<tt>'z'</tt>), setting <tt>Vpor[3] = 0</tt> lets GEMS3K
         derive the virtual sorbent mass automatically from active site <tt>IComp</tt>
@@ -4721,12 +4732,19 @@
 
     <dt> <a name="psdC"></a><a name="psdC_0"></a><a name="psdC_1"></a><a name="psdC_2"></a><a
         name="psdC_3"></a><big><big><b><tt>psdC[0..3]</tt></b></big></big>
-      - Permanent surface/Donnan charge densities and IEC (TBD)</dt>
+      - Permanent surface/Donnan charge densities, IEC, and Donnan Debye multiplier</dt>
     <dd>
       <p><tt>psdC[0]</tt>: Permanent surface charge density (eq/m<sup>2</sup>, default 0);<br>
         <tt>psdC[1]</tt>: Permanent Donnan volume charge density (eq/m<sup>3</sup>, default 0);<br>
         <tt>psdC[2]</tt>: Ion exchange capacity (eq/kg, default 0);<br>
-        <tt>psdC[3]</tt>: Reserved.<br>
+        <tt>psdC[3]</tt> (<tt>fRes2 &rarr; SorMc[k*16+15]</tt>): Optional
+        <tt>W-18</tt> Donnan Debye-length multiplier <tt>n_Debye</tt>
+        (default <tt>0</tt>). When <tt>Vpor[2] &gt; 0</tt> and <tt>psdC[3] &gt; 0</tt>
+        (typically <tt>2.0</tt>), <a href="gems_scm.html#dlhD"><tt>dlhD</tt></a>
+        is evaluated via <tt>calc_donnan_thickness_nm()</tt> as
+        <tt>min(n_Debye * lambda_D, f_Don_max * V_w / A_dom)</tt> (in nm); when
+        <tt>psdC[3] = 0</tt>, the nonlinear Poisson&ndash;Boltzmann thickness
+        <tt>d_ex</tt> is capped directly by <tt>f_Don_max * V_w / A_dom</tt>.
         Note that in modernized <b>Mode A</b> and <b>Mode B</b> EIL setups,
         per-domain permanent charge densities and IECs are entered in Tier 1
         <a href="#XfIEC"><tt>XfIEC</tt></a>.

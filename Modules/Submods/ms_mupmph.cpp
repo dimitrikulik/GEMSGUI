@@ -617,6 +617,7 @@ void TMulti::multi_sys_ph() {
       memcpy(pm.sMod[k], aPH->php->sol_t, 6);
       pm.sMod[k][6] = aPH->php->kin_t[0];
       pm.sMod[k][7] = aPH->php->kin_t[1];
+      copy_phase_sormc(pm.SorMc, k, &aPH->php->Asur);
       // 10/12/2019 added for multi-site mixed moodels
       if (aPH->php->nMoi > 0) {
         TFormula aFo;
@@ -683,6 +684,8 @@ void TMulti::multi_sys_ph() {
         pm.LsMdc2[k * 3 + 1] = 0;
         pm.LsUpt[k * 2] = 0;
         pm.LsUpt[k * 2 + 1] = 0;
+        if (pm.SorMc)
+          std::fill_n(pm.SorMc + k * 16, 16, 0.0);
         // New stuff for TSorpMod
       }
 
@@ -896,6 +899,17 @@ void TMulti::multi_sys_ph() {
     }
 
   } /* k */
+}
+
+// W-18: Copy 16 Phase floats (Asur..fRes2) into MULTI pm.SorMc[k][0..15]
+void TMulti::copy_phase_sormc(double *sor_mc, long int k,
+                              const float *asur_ptr) const {
+  if (!sor_mc || !asur_ptr || k < 0 || k >= pm.FIs)
+    return;
+  for (int i = 0; i < 16; ++i) {
+    const float v = asur_ptr[i];
+    sor_mc[k * 16 + i] = IsFloatEmpty(v) ? 0.0 : static_cast<double>(v);
+  }
 }
 
 // SCM Modernization: Loading surface type and site parameters
