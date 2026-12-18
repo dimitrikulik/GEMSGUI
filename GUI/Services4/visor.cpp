@@ -582,7 +582,10 @@ bool TVisor::fromObjDAT()
     if (sg[0] != SigBEG[0] || sg[1] != SigBEG[1])
         throw TError(vSigTITLE, vSigERROR_VISOBJ);
 
-    aObj.fromDAT(obj_dat);
+    if (!aObj.fromDAT(obj_dat)) {
+        gui_logger->info("Outdated or invalid visobj.dat format in {}; reloading from ini.json.", fname);
+        return false;
+    }
 
     obj_dat.read(sg, sizeof sg);
     if (sg[0] != SigEND[0] || sg[1] != SigEND[1])

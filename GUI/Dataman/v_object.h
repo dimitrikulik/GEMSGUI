@@ -82,8 +82,8 @@ protected:
     {
         ErrorIf(typ > 126 || typ < N_TYPE_, GetKeywd(), "Invalid object type");
     }
-    void write(std::ostream & os);
-    void read(std::istream & os);
+    void write(std::ostream & os, bool lenPrefixed = false);
+    void read(std::istream & is, bool lenPrefixed = false);
 
     int GetCellSize() const;
     int GetSize() const;
@@ -102,7 +102,7 @@ public:
 
     TObject (const char* name, ObjType type, int n, int m,
              bool dyn, char indexCode, const std::string descr);
-    TObject (std::istream & f);
+    TObject (std::istream & f, bool lenPrefixed = false);
     ~TObject ();
 
     int ndx(int n, int m) const
@@ -110,7 +110,7 @@ public:
         return n * M + m;
     }
 
-    void ToCFG(std::ostream & f);
+    void ToCFG(std::ostream & f, bool lenPrefixed = false);
 
     //--- Selectors
     const char *GetKeywd() const
@@ -254,7 +254,7 @@ public:
     TObjList();
     TObjList(std::istream& f);
 
-    void fromDAT(std::istream& f);
+    bool fromDAT(std::istream& f);
     void toDAT(std::ostream& f);
     void load(const char* f_obj, int N = -1);	// from '.ini'
 

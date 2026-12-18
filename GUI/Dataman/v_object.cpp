@@ -23,6 +23,13 @@
 #include "v_vals_impl.h"
 #include <QJsonArray>
 #include <QJsonObject>
+#include <cstdint>
+
+namespace {
+// v2 stores Descr with a uint32_t byte-length prefix so '@' inside tooltips
+// (e.g. DC class code '@' in mDCC3) cannot truncate Descr on read.
+constexpr double VISOBJ_DAT_LEN_PREFIXED_VER = 2.0;
+} // namespace
 
 // Workaround for ilink unresolved external errors in BCBuilderX
 #ifdef __win32_borland
@@ -85,9 +92,11 @@ TObject::TObject(const char *name, ObjType t, int n, int m, bool dyn,
   Keywd[MAXKEYWD - 1] = 0;
 }
 
-// Ctor by readind from configurator file
+// Ctor by reading from configurator file
 
-TObject::TObject(std::istream &f) : pV(nullptr) { read(f); }
+TObject::TObject(std::istream &f, bool lenPrefixed) : pV(nullptr) {
+  read(f, lenPrefixed);
+}
 
 TObject::~TObject() {
   Keywd[MAXKEYWD - 1] = 0;
@@ -96,7 +105,9 @@ TObject::~TObject() {
 }
 
 // Writes configuration to file f
-void TObject::ToCFG(std::ostream &f) { write(f); }
+void TObject::ToCFG(std::ostream &f, bool lenPrefixed) {
+  write(f, lenPrefixed);
+}
 
 std::string TObject::GetFullName(int aN, int aM) {
   char v[15];
@@ -152,26 +163,46 @@ const std::string TObject::GetDescription(int Ni, int Mi) {
 }
 
 // Writes DOD data to ostream file
-void TObject::write(std::ostream &os) {
+void TObject::write(std::ostream &os, bool lenPrefixed) {
   os.write(Keywd, MAXKEYWD);
   os.write(reinterpret_cast<const char *>(&Type), sizeof(ObjType));
   os.write(reinterpret_cast<const char *>(&Dynamic), sizeof(bool));
   os.write(reinterpret_cast<const char *>(&N), sizeof(int));
   os.write(reinterpret_cast<const char *>(&M), sizeof(int));
   os.write(&IndexationCode, sizeof(char));
-  os.write(Descr.c_str(), Descr.length());
-  os << '@';
+  if (lenPrefixed) {
+    std::uint32_t descr_len = static_cast<std::uint32_t>(Descr.size());
+    os.write(reinterpret_cast<const char *>(&descr_len), sizeof(descr_len));
+    if (descr_len > 0)
+      os.write(Descr.data(), descr_len);
+  } else {
+    os.write(Descr.c_str(), Descr.length());
+    os << '@';
+  }
 }
 
 // Reads DOD data from istream file
-void TObject::read(std::istream &is) {
+void TObject::read(std::istream &is, bool lenPrefixed) {
   is.read(Keywd, MAXKEYWD);
   is.read(reinterpret_cast<char *>(&Type), sizeof(ObjType));
   is.read(reinterpret_cast<char *>(&Dynamic), sizeof(bool));
   is.read(reinterpret_cast<char *>(&N), sizeof(int));
   is.read(reinterpret_cast<char *>(&M), sizeof(int));
   is.read(&IndexationCode, sizeof(char));
-  u_getline(is, Descr, '@');
+  if (lenPrefixed) {
+    std::uint32_t descr_len = 0;
+    is.read(reinterpret_cast<char *>(&descr_len), sizeof(descr_len));
+    if (!is.good() || descr_len > 1024 * 1024) {
+      is.setstate(std::ios::failbit);
+      Descr.clear();
+      return;
+    }
+    Descr.resize(descr_len);
+    if (descr_len > 0)
+      is.read(&Descr[0], descr_len);
+  } else {
+    u_getline(is, Descr, '@');
+  }
 }
 
 // Determines size of one cell (17/10/2012 using only from GemDataStream )
@@ -1197,27 +1228,37 @@ TObjList::TObjList(std::istream &f) : std::vector<std::shared_ptr<TObject>>() {
 
 // Writes DOD list configuration to file
 void TObjList::toDAT(std::ostream &f) {
-  double Value = 0.0;
-  auto nObj = size();
+  double Value = VISOBJ_DAT_LEN_PREFIXED_VER;
+  int nObj = static_cast<int>(size());
 
   f << '@';
   f.write(reinterpret_cast<char *>(&Value), sizeof(double));
   f.write(reinterpret_cast<char *>(&nObj), sizeof(int));
-  for (size_t ii = 0; ii < nObj; ii++)
-    at(ii)->ToCFG(f);
+  for (int ii = 0; ii < nObj; ii++)
+    at(static_cast<size_t>(ii))->ToCFG(f, true);
 }
 
 // Reads DOD configuration from config file
-void TObjList::fromDAT(std::istream &f) {
-  double Value; // not used
+bool TObjList::fromDAT(std::istream &f) {
+  double Value = 0.0;
 
   clear();
-  int nObj;
-  f.get(); // '@' marker
+  int nObj = 0;
+  char marker = static_cast<char>(f.get()); // '@' marker
   f.read(reinterpret_cast<char *>(&Value), sizeof(double));
   f.read(reinterpret_cast<char *>(&nObj), sizeof(int));
-  for (int ii = 0; ii < nObj; ii++)
-    push_back(std::make_shared<TObject>(f));
+  if (!f.good() || marker != '@' || Value != VISOBJ_DAT_LEN_PREFIXED_VER ||
+      nObj <= 0) {
+    return false;
+  }
+  for (int ii = 0; ii < nObj; ii++) {
+    push_back(std::make_shared<TObject>(f, true));
+    if (!f.good()) {
+      clear();
+      return false;
+    }
+  }
+  return true;
 }
 
 // const int nTypes = 12;
